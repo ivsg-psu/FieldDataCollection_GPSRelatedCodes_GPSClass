@@ -382,6 +382,7 @@ Corrects two conversions of the GPS class, for exactly three points and for poin
 * **Exactly three points, one per column:** a 3 x 3 input fits both shapes. `ENU2WGSLLA` now always reads it as one point per **row**, `[east north up]`. If your points are in columns, for example straight from `WGSXYZ2ENU`, turn them yourself. This is right for any number of points in columns:
   * before: `LLA = gps_object.ENU2WGSLLA(ENU);`
   * now: `LLA = gps_object.ENU2WGSLLA(ENU');`
+* **An error where a call used to hang:** `WGSXYZ2LLA` and `ENU2WGSLLA` used to run forever for some points. Up to the distance of the moon they now give the answer. For points very much farther away they may stop with the error `GPS:WGSXYZ2LLA:didNotSettle`, so code that converts such points must be ready for it.
 * **Main script:** `script_test_GPSclass` is now `script_demo_GPS`. The comparison script in the root folder is now the demo `script_demo_GPS_compareMethods`.
 * **Two functions have new names:** `fcn_GPS_compareCSConversion` (was `fcn_compareCSConversion`) and `fcn_GPS_setFigureFormat` (was `fcn_setFigureFormat`). The old names still work, with a warning that says what to write instead.
 * **Sample paths:** the three `sample_path_..._data.csv` files are now in the Data folder.

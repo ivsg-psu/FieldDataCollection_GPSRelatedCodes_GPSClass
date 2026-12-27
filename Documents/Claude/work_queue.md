@@ -63,7 +63,7 @@ Next IDs: Q010 · S001 · W014 · D010 · T002 · B005 · L001 · R001
 
 ## Finished (newest first)
 - 2026-12-27 W013: `CLAUDE.md` brought up to date after the template move (Sean's yes: Q009 A).
-- 2026-12-27 W012: the repo is on IVSG template v1.10: main demo with menu, three demos as panels with explanation files, empty dependency list, tests for every function, standard flags, README with release notes, pictures named after their use, `Releases/` and `Images/Old/` removed. Commit: see git log.
+- 2026-12-27 W012: the repo is on IVSG template v1.10: main demo with menu, three demos as panels with explanation files, empty dependency list, tests for every function, standard flags, README with release notes, pictures named after their use, `Releases/` and `Images/Old/` removed. Commit 5a72c99. Release check: 161 of 161 sections passed, no warnings; the class test 14 of 14; a fresh clone from GitHub ran all three demos. Every file inside the removed zips matches a version in git history (compared by git's own SHA-1).
 - 2026-12-27 W011: clean install tried with the real download (Sean's yes: Q004 A): the demo ran to the end in an empty folder, 7 s.
 - 2026-12-27 W010: `CLAUDE.md` brought up to date with the fixes (Sean's yes: Q005 A).
 - 2026-12-27 B003, W005: `WGSXYZ2LLA` never finished for some points at satellite heights (at 20,000 km and latitude 1, still running when stopped after 8 s). Cause: altitude was missing from one derivative. Fix: `Functions/GPS.m`, which now also gives an error after 100 rounds. Guard: the BUG case (10 to 400,000 km) and TEST 20006 in `Functions/script_test_GPS.m`.

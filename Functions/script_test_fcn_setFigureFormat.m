@@ -34,3 +34,4 @@ assert(contains(warningText, 'write fcn_GPS_setFigureFormat in its place'))
 if 1==0
     % (none here: wrong inputs are tested above, in TEST cases)
 end
+

@@ -36,3 +36,4 @@ assert(contains(warning_text, 'write fcn_GPS_compareCSConversion in its place'))
 if 1==0
     % (none here: wrong inputs are tested above, in TEST cases)
 end
+

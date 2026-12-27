@@ -54,3 +54,4 @@ assert(contains(message, 'must be the handle of an open figure'))
 if 1==0
     % (none here: wrong inputs are tested above, in TEST cases)
 end
+

@@ -1,5 +1,5 @@
 # Work queue: GPSClass   (updated 2026-12-27)
-Next IDs: Q010 · S001 · W015 · D011 · T002 · B005 · L001 · R001
+Next IDs: Q010 · S001 · W015 · D011 · T002 · B005 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -37,7 +37,7 @@ No open cards: everything known is in the release GPSClass_v2026_12_27.
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- 
+- L001 (Claude, 2026-12-27 10:53) A script that rewrites files checks that no original line is lost before it writes, and the diff's deleted lines and the number of tests are compared with before, not only "all passed". Commit 403e33e cut seven test scripts empty, and "55 of 55 passed" hid it (74 sections before). MATLAB's `regexp` ignores matches of length zero, so `^(?!%)` gave []. → skill matlab-from-claude
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*

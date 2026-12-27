@@ -70,3 +70,4 @@ catch ME
 end
 assert(contains(message, expected_words), 'Expected an error with "%s", got "%s"', expected_words, message);
 end % Ends fcn_INTERNAL_checkError
+

@@ -9,6 +9,7 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Wrote the script
 % - Layout of IVSG template v1.10: section banners, figure numbers, titles
+% - Added the section "Functions follow", empty here
 
 % TO-DO:
 % - (none)
@@ -213,3 +214,17 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 if 1==0
     % (none here: this function gives warnings, never errors)
 end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% (none)

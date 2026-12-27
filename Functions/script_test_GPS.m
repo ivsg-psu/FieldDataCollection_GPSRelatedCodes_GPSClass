@@ -14,6 +14,7 @@
 %   %   three correct points on their side, and one for the bug where
 %   %   WGSXYZ2LLA never finished at satellite heights
 % - Layout of IVSG template v1.10: section banners, figure numbers, titles
+% - Added the section "Functions follow", empty here
 
 % TO-DO:
 % - (none)
@@ -534,3 +535,17 @@ assert(~any(figHandles==figNum));
 if 1==0
     % (none here: wrong inputs are tested above, in TEST cases)
 end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% (none)

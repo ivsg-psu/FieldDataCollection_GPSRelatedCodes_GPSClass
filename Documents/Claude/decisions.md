@@ -78,3 +78,8 @@ Affects: W017, W018, the release GPSClass_v2026_12_27 (its request of 3:16 PM is
 ## D014 · 2026-12-27, just after 15:25 ET · Sean Brennan, by click in the Kit's chat, passed on by the Kit
 "Delete both" (Kit Q400 A): the files `fcn_compareCSConversion.m` and `fcn_setFigureFormat.m`, which still had the old names. Old code that calls them stops with an "undefined function" error; the release notes give the new names.  ← Q013 A
 Affects: W018, README.md, style_exceptions.md. Supersedes D009 for these two files (the wrappers of Q008).
+
+## D015 · 2026-12-27 15:39 ET · Sean Brennan, in the Kit's chat, passed on by the Kit
+"Ah - this makes sense now. Sean's practice of handling deprecated codes (and wrappers for the same) is to explicitly move code into a DEPRCATED folder which is a subfolder within Functions. We should make this more explicit in Template (send a message), if it isn't there already. And for now, let's suggest that here to GPS that a DEPRECATED folder would be a good option. And please give GPS Sean's apologies about this confusion, but the unspoken convention and the mix-up in requests that resulted from that."
+So the two old names are back as wrappers that warn, with their tests, in `Functions/DEPRECATED/`, and will be removed in a later release.  ← Q013
+Affects: W018, README.md, style_exceptions.md. Supersedes D014.

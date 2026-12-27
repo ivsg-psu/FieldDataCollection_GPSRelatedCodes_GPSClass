@@ -126,7 +126,7 @@ The following are the top level directories within the repository:
 <ul>
 	<li>/DemoScripts folder: Demo scripts that show the code at work, each as panels a reader can step through. The menu of script_demo_GPS runs them. Each has an explanation file, Documents/Documentation_GPS_DemoExplanation_&lt;topic&gt;.md.</li>
 	<li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository.</li>
-	<li>/Functions folder: The GPS class (GPS.m), the standalone conversion functions, and their test scripts.</li>
+	<li>/Functions folder: The GPS class (GPS.m), the standalone conversion functions, and their test scripts. Its subfolder DEPRECATED holds old function names that still work, with a warning, and will be removed in a later release.</li>
   <li>/Data folder: The sample paths that the tests and a demo read, described in README_DATA.md.</li>
   <li>/Images folder: The images that this README and the documents use (see Images/README_IMAGES.md).</li>
   <li>/Installer folder: The standard installer for libraries, a copy from DebugTools. This repo needs no libraries, so only the release check uses it.</li>
@@ -423,7 +423,7 @@ Corrects the GPS class for exactly three points, for several points at once and 
 * **New warnings:** code that gives points one per column, an altitude outside -500 to 15000 meters, or three XYZ points in columns now prints a warning. Each has a name, so you can switch it off: `GPS:points:notNx3`, `GPS:points:outsideLimits`, `GPS:points:maybeColumns` and `GPS:points:outputIsNx3`.
 * **An error where a call used to hang:** `WGSXYZ2LLA` and `ENU2WGSLLA` used to run forever for some points. Up to the distance of the moon they now give the answer. For points very much farther away they may stop with the error `GPS:WGSXYZ2LLA:didNotSettle`, and `fcn_GPS_xyz2lla` with `GPS:xyz2lla:didNotSettle`, so code that converts such points must be ready for it.
 * **Main script:** `script_test_GPSclass` is now `script_demo_GPS`. The comparison script in the root folder is now the demo `script_demo_GPS_compareMethods`.
-* **Two functions have new names, and the old names no longer work.** Code that calls an old name stops with an "Undefined function" error. Write the new name in its place; the inputs and outputs are the same:
+* **Two functions have new names.** The old names still work, with a warning that gives the new name, from the folder Functions/DEPRECATED. They will be removed in a later release, so write the new name in your code; the inputs and outputs are the same:
   * before: `fcn_compareCSConversion`, now: `fcn_GPS_compareCSConversion`
   * before: `fcn_setFigureFormat`, now: `fcn_GPS_setFigureFormat`
 * **Sample paths:** the three `sample_path_..._data.csv` files are now in the Data folder.

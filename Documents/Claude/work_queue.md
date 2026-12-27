@@ -1,5 +1,5 @@
 # Work queue: GPSClass   (updated 2026-12-27)
-Next IDs: Q017 · S001 · W019 · D015 · T002 · B007 · L002 · R001
+Next IDs: Q017 · S001 · W019 · D016 · T002 · B007 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -35,7 +35,7 @@ Next IDs: Q017 · S001 · W019 · D015 · T002 · B007 · L002 · R001
 - **Waits on:** Sean's answers to Q014 and Q015
 - **As of:** 2026-12-27 15:40
 - **W-items:**
-  - W018 (Claude, waiting): the last deviations are fixed or recorded as exceptions (Q013 is done: the two old-name files are deleted). Resumes when: Sean answers Q014 and Q015
+  - W018 (Claude, waiting): the last deviations are fixed or recorded as exceptions (Q013 is done: the two old names are wrappers in `Functions/DEPRECATED/`, D015), and the kit's template check gives PASS. Resumes when: Sean answers Q014 and Q015
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*

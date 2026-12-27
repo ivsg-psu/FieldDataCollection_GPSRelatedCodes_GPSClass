@@ -16,8 +16,8 @@
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) No `LargeData/` folder yet.
 
 ## Purpose
-MATLAB code that converts GPS positions between three coordinate systems: latitude-longitude-altitude (LLA), east-north-up (ENU) and earth-centered XYZ (ECEF), for IVSG projects that measure with GPS; UTM is not supported (from README.md). It holds the same conversions twice: the class `Functions/GPS.m`, and standalone functions `fcn_GPS_*` written to test the class (from Functions/fcn_GPS_lla2enu.m:4). A Python version of the class is in `Python/` (from Python/GPS.py:7).
-Who uses it today: waiting on Sean (Q002).
+MATLAB code that converts GPS positions between three coordinate systems: latitude-longitude-altitude (LLA), east-north-up (ENU) and earth-centered XYZ (ECEF), for IVSG projects that measure with GPS; UTM is not supported (from README.md). It holds the same conversions twice: the class `Functions/GPS.m`, and standalone functions `fcn_GPS_*` written to test the class (from Functions/fcn_GPS_lla2enu.m:4). `Python/` holds an old Python copy of the class, not maintained (D004).
+Who uses it today: asked of RepoCensus (REQ_GPSClass_W009); until it answers, every method name and output shape counts as in use (D005).
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -26,10 +26,10 @@ Who uses it today: waiting on Sean (Q002).
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-None of these has been run by Claude; read the Gotchas first.
-- Demo and main test: `script_test_GPSclass.m`, from the repo root. It needs the internet: it installs DebugTools, then plots a test-track path and checks LLA to ENU and back (from script_test_GPSclass.m:38, :110-151).
-- Tests of the standalone functions: `Functions/script_test_fcn_GPS_*.m`, six scripts, one at a time, with `Functions/` on the path. There is no script that runs them all (from the file list).
-- Comparison of the class, the standalone functions and MATLAB's own conversions, which makes the README's figures: `script_test_fcn_compareCSConcersion.m` (from README.md:198). It calls `lla2ecef`, `enu2ecef` and `wgs84Ellipsoid`, which need MATLAB toolboxes (from Functions/fcn_compareCSConversion.m:42-96; which toolboxes: not checked).
+All of these were run on 2026-12-27 in MATLAB R2025b; read the Gotchas first.
+- Demo: `script_test_GPSclass.m`, from the repo root. Its first run needs the internet: it installs DebugTools, then plots a test-track path and checks LLA to ENU and back.
+- Tests: every `Functions/script_test_*.m`, eight scripts, with `Functions/` on the path and nothing installed: `script_test_GPS.m` for the class, `script_test_fcn_GPS_*.m` for the six standalone functions, `script_test_fcn_compareCSConversion.m` for the comparison. No script in the repo runs them all.
+- Comparison of the class, the standalone functions and MATLAB's own conversions, which makes the README's figures: `script_test_fcn_compareCSConcersion.m` in the root. It needs MATLAB toolboxes, among them the Aerospace Toolbox and the Mapping Toolbox (from the folders where MATLAB finds `lla2ecef` and `wgs84Ellipsoid`).
 
 ## Layout (only what differs from the profile's standard)
 - `script_test_GPSclass.m` in the root is the demo; there is no `script_demo_` file (from the file list).
@@ -41,39 +41,39 @@ None of these has been run by Claude; read the Gotchas first.
 - `dependencies.json`: the libraries this repo needs, added by a RepoCensus run (from git log 1054eba).
 
 ## Single sources ("one list in one place")
-- Default base station (MATLAB): the properties at the top of `Functions/GPS.m`, calibrated 03/17/2023 (from Functions/GPS.m:15-18). `Python/GPS.py:23-25` still has the older one.
+- Default base station (MATLAB): the properties at the top of `Functions/GPS.m`, calibrated 03/17/2023, altitude in the WGS 84 datum (from Functions/GPS.m:26-28 and D007). `Python/GPS.py:23-25` still has the older one.
 - Input types and their checks: `Functions/fcn_GPS_checkInputsToFunctions.m` (from its header).
-- Libraries to install: the list at `script_test_GPSclass.m:37-40`, with the version; `dependencies.json` names the same library without a version.
-- Not single: the WGS84 constants are written in `GPS.m:30-32`, `fcn_GPS_lla2xyz.m:90-92`, `fcn_GPS_xyz2lla.m:91-93` and `Python/GPS.py:11-13` (same values in all four, compared by reading).   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+- Libraries to install: the list at `script_test_GPSclass.m:42-45`, with the version; `dependencies.json` names the same library without a version.
+- Not single: the WGS84 constants are written in `GPS.m:40-42`, `fcn_GPS_lla2xyz.m:90-92`, `fcn_GPS_xyz2lla.m:91-93` and `Python/GPS.py:11-13` (same values in all four, compared by reading).   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-- Units: latitude and longitude in degrees, altitude in meters above the WGS84 ellipsoid, XYZ in meters; north and east are positive, south and west negative (from Functions/GPS.m:80-82). ENU in meters (from Functions/fcn_GPS_lla2enu.m:123-124).
+- Units: latitude and longitude in degrees, altitude in meters above the WGS84 ellipsoid, XYZ in meters; north and east are positive, south and west negative (from Functions/GPS.m:90-92). ENU in meters (from Functions/fcn_GPS_lla2enu.m:123-124).
 - Column order: `[latitude longitude altitude]`, `[east north up]`, `[X Y Z]`, one point per row, N x 3 (from Functions/fcn_GPS_checkInputsToFunctions.m:9-10 and Functions/fcn_GPS_lla2xyz.m:108-111).
 - `XYZ` in the code and `ECEF` in the README and the input checks are the same system (from Functions/fcn_GPS_lla2xyz.m:2-4).
-- The class takes the base station as three numbers, or uses its default; the standalone functions always need `reference_LLA`, 1 x 3 (from Functions/GPS.m:50 and Functions/fcn_GPS_lla2enu.m:11).
+- The class takes the base station as three numbers, or uses its default; the standalone functions always need `reference_LLA`, 1 x 3 (from Functions/GPS.m:60 and Functions/fcn_GPS_lla2enu.m:11).
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- Errata_Tutorials_DebugTools: this repo installs its release `DebugTools_v2023_04_22` and uses `fcn_DebugTools_addSubdirectoriesToPath` from it (from script_test_GPSclass.m:38-40, :221). Not on Claude's approved folders here: not read.
+- Errata_Tutorials_DebugTools: this repo installs its release `DebugTools_v2023_04_22` and uses `fcn_DebugTools_addSubdirectoriesToPath` from it (from script_test_GPSclass.m:43-45, :230). Not on Claude's approved folders here: not read.
 - TrafficSimulators_WideAreaCoordinateSystems: companion repo that compares the error of different conversion sequences (from README.md:99); no code here calls it.
-- Repos that use this one: waiting on Sean (Q002).
+- Repos that use this one: asked of RepoCensus (REQ_GPSClass_W009).
 
 ## Glossary
 - LLA, or "Geodetic": latitude, longitude, altitude (from README.md:81 and Functions/fcn_GPS_lla2xyz.m:3).
 - ENU: east, north, up, measured from a base station (from README.md:21).
 - ECEF, or XYZ: earth-centered, earth-fixed (from README.md:21).
-- Base station, or reference: the point where ENU is zero; the default is at the Penn State test track (from Functions/GPS.m:14-18, :45).
-- Standalone: the `fcn_GPS_*` functions, as opposed to the class (from README.md:205).
+- Base station, or reference: the point where ENU is zero; the default is at the Penn State test track (from Functions/GPS.m:24-28, :55).
+- Standalone: the `fcn_GPS_*` functions, as opposed to the class (from README.md).
 
 ## Gotchas
-What running changes (read, not run):
-- `script_test_GPSclass.m` deletes the whole `Utilities/` folder of the current folder on every run (:54-58, :187), then downloads DebugTools again (:439) and puts a temporary zip in the root (:438, deleted at :522). Never keep own work in `Utilities/`; run it only from the repo root.
-- `script_test_fcn_compareCSConcersion.m` saves 24 PNG figures into the current folder (Functions/fcn_compareCSConversion.m:120-167). Their names are those of the tracked files in `Images/`: run from there, it overwrites them; run from the root, it leaves 24 new files. It also clears the workspace (:3).
-- The six test scripts in `Functions/` run `clear all` and close every figure (from each script's lines 8-10).
+What running changes:
+- `script_test_GPSclass.m` installs DebugTools into `Utilities/` under the current folder and keeps it between runs. With `flag_reinstall_utilities = 1` (:61) it deletes the whole `Utilities/` folder first (:196). Never keep own work in `Utilities/`; run it only from the repo root.
+- `script_test_fcn_compareCSConcersion.m` saves 24 PNG figures into the current folder (Functions/fcn_compareCSConversion.m:164). Their names are those of the tracked files in `Images/`: run from there, it overwrites them; run from the root, it leaves 24 new files. It also clears the workspace (:3).
+- Every test script and the demo close all open figures.
 
 What surprises in the code:
-- The class returns two shapes: `WGSLLA2ENU` and `ENU2WGSLLA` give N x 3, but `WGSXYZ2ENU` and `ENU2WGSXYZ` give 3 x N, and `WGSLLA2XYZ` and `WGSXYZ2LLA` take one point and give 3 x 1 (from Functions/GPS.m:70, :140, :182, :91, :246). The standalone functions always give N x 3.
-- `ENU2WGSLLA` turns any input with three rows on its side, also three correct points (from Functions/GPS.m:265; W001).
-- Longitude limits differ: the class accepts -180 to 360, the standalone functions -180 to 180 (from Functions/GPS.m:95 and Functions/fcn_GPS_checkInputsToFunctions.m:135).
-- The Python and MATLAB defaults are two different base stations, so the same LLA point gives different ENU values (from Python/GPS.py:23-25 and Functions/GPS.m:16-18; W008).
-- The file name `script_test_fcn_compareCSConcersion.m` is misspelled ("Concersion"); the README uses the same spelling (from README.md:198).
+- The class returns two shapes: `WGSLLA2ENU` and `ENU2WGSLLA` give N x 3, but `WGSXYZ2ENU` and `ENU2WGSXYZ` give 3 x N, and `WGSLLA2XYZ` and `WGSXYZ2LLA` take one point and give 3 x 1 (from Functions/GPS.m). The standalone functions always give N x 3.
+- `ENU2WGSLLA` turns a 3 x N input to N x 3 by itself, except 3 x 3, which is always read as one point per row; the output of `WGSXYZ2ENU` must be turned by the caller: `ENU2WGSLLA(ENU')` (from its help text; D006).
+- Longitude limits differ: the class accepts -180 to 360, the standalone functions -180 to 180 (from Functions/GPS.m:105 and Functions/fcn_GPS_checkInputsToFunctions.m:135).
+- The Python and MATLAB defaults are two different base stations, so the same LLA point gives different ENU values (from Python/GPS.py:23-25 and Functions/GPS.m:26-28; Python/README_PYTHON.md).
+- The file name `script_test_fcn_compareCSConcersion.m` in the root is misspelled ("Concersion"), as in the README. It is not the test in `Functions/` with the right spelling.

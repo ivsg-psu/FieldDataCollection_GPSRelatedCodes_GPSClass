@@ -43,3 +43,7 @@ Affects: B001, Functions/GPS.m, callers (asked in REQ_GPSClass_W009).
 The test track base station's altitude, 344.189 m, is in the WGS 84 datum.
 Why: a source for what `Functions/GPS.m` says (altitude above the WGS84 ellipsoid).
 Affects: nothing to change.
+
+## D008 · 2026-12-27 04:46 ET · Sean Brennan, by click in this repo's chat
+"Yes, download once" (DebugTools_v2023_04_22, for the clean install test) and "Yes, update it" (`CLAUDE.md`, facts only).  ← Q004 A, Q005 A
+Affects: W010, W011.

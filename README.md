@@ -8,7 +8,7 @@ Search for this, and you will find!
 <!-- PROJECT LOGO -->
 <br />
 <p align="center">
-  <!-- <a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation">
+  <!-- <a href="https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass">
     <img src="images/logo.png" alt="Logo" width="80" height="80">
   </a> -->
 
@@ -349,16 +349,16 @@ Project Link: [https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_G
 
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation.svg?style=for-the-badge
-[contributors-url]: https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation.svg?style=for-the-badge
-[forks-url]: https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/network/members
-[stars-shield]: https://img.shields.io/github/stars/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation.svg?style=for-the-badge
-[stars-url]: https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/stargazers
-[issues-shield]: https://img.shields.io/github/issues/ivsg-psu/reFeatureExtraction_Association_PointToPointAssociationpo.svg?style=for-the-badge
-[issues-url]: https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/issues
-[license-shield]: https://img.shields.io/github/license/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation.svg?style=for-the-badge
-[license-url]: https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/blob/master/LICENSE.txt
+[contributors-shield]: https://img.shields.io/github/contributors/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass.svg?style=for-the-badge
+[contributors-url]: https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass.svg?style=for-the-badge
+[forks-url]: https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass/network/members
+[stars-shield]: https://img.shields.io/github/stars/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass.svg?style=for-the-badge
+[stars-url]: https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass/stargazers
+[issues-shield]: https://img.shields.io/github/issues/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass.svg?style=for-the-badge
+[issues-url]: https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass/issues
+[license-shield]: https://img.shields.io/github/license/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass.svg?style=for-the-badge
+[license-url]: https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass/blob/master/LICENSE.txt
 
 
 

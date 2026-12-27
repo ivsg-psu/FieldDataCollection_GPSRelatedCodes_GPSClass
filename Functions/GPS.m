@@ -6,6 +6,12 @@ classdef GPS < handle
     % 2023_06_28 - sbrennan@psu.edu
     % - added check for and disambiguation for 3 x N inputs to
     % automatically convert to N x 3 inputs
+    % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+    % - In ENU2WGSLLA
+    %   % * Fixed bug where exactly three points, one per row, were turned
+    %   %   on their side and converted wrongly
+    %   %   A 3 x 3 input is now always read as one point per row
+    %   % * One point given as a 3 x 1 column is now accepted
 
        
     % Class properties and variables
@@ -262,7 +268,9 @@ classdef GPS < handle
             
             % Disambiguation - added 2023_06_28
             % Check if matrix is in the correct orientation
-            if length(ENU(:,1))==3 && length(ENU(1,:))>1
+            % A 3 x 3 input fits both shapes: it is read as N x 3, one
+            % point per row, the shape that WGSLLA2ENU gives (2026_12_27)
+            if size(ENU,1)==3 && size(ENU,2)~=3
                 ENU = ENU';
             end
             

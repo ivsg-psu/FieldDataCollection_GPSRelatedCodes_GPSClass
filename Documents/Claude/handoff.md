@@ -1,11 +1,11 @@
-# Handoff — 2026-12-27 04:17 ET
-Was doing: set-up of this repo after the kit was added (skill bc-setup); done: `CLAUDE.md` and the records are filled in from the code, by reading only.
-Branch: claude/2026-12-27-kit-add (commit: see git log). No merge request: setup files alone are not worth one.
-Files touched (uncommitted): none after the set-up commit
+# Handoff — 2026-12-27 04:31 ET
+Was doing: the fixes the Kit asked for in Sean's name; done and tested: W001, W002, W003, W007; done, not testable by code: W006 (README), W008 (Python note).
+Branch: claude/2026-12-27-kit-add (commit: see git log). No merge request yet: W004 and W005 first, then one merge and one release.
+Files touched (uncommitted): none after the commit
 Running now: nothing
-Next step: W001, one small MATLAB test: convert three ENU points with `ENU2WGSLLA` in one call and one at a time, and compare. Load skill matlab-from-claude first.
-Open questions: Q001 (goals), Q002 (who uses the class), Q003 (the Python folder); asked in the Kit's chat, not here
-Waiting on the user: Q001, Q002, Q003
-Gotchas found this session: the demo deletes `Utilities/` and downloads again on every run (CLAUDE.md, Gotchas)
+Next step: W005, compare `WGSXYZ2LLA` with `fcn_GPS_xyz2lla` at 0, 10 and 20,000 km, with a time limit. Then W004.
+Open questions: none numbered; W010 needs Sean's yes in this chat (bring `CLAUDE.md` up to date)
+Waiting on the user: W010
+Gotchas found this session: `CLAUDE.md` has four statements that are out of date since these fixes (work_queue.md, Item notes, W010)
 Commit message ready: none
-Context not carried over: none. Nothing was run: every W-item is a suspicion from reading, with the test that settles it.
+Context not carried over: none. All tests run with `claudeRun_all.m` in Claude's scratch folder: about 12 s plus MATLAB's start.

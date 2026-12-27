@@ -21,3 +21,20 @@ Affects: CLAUDE.md, .claude/, Documents/Claude/.
 No private files in this repo (Never open: none). Project code GPS, icon 🛰️. MATLAB R2025b on this computer.
 Why: answers to the Kit's set-up questions.
 Affects: CLAUDE.md, CLAUDE.local.md.
+
+## D003 · 2026-12-27, 04:22 to 04:26 ET · Sean Brennan, passed on by the Kit's session (not in Sean's own words)
+Both goals stand: right conversions shown by tests (G1), and install and run from the README alone (G2).  ← Q001 A (Kit Q372)
+Affects: work_queue.md, Goals.
+
+## D004 · 2026-12-27, 04:22 to 04:26 ET · Sean Brennan, passed on by the Kit's session (not in Sean's own words)
+Keep `Python/` as an old copy, with a note that it is not maintained and its two faults; change nothing else in it.  ← Q003 B (Kit Q376)
+Affects: W008, Python/README_PYTHON.md.
+
+## D005 · 2026-12-27 04:26 ET · the Kit's session (Q002 was not put to Sean)
+Treat every method name and output shape of the class as in use, and change none; ask RepoCensus who uses it.  ← Q002
+Affects: W009, every change to Functions/.
+
+## D006 · 2026-12-27 04:31 ET · Claude, open to change by Sean
+A 3 x 3 input to `ENU2WGSLLA` is read as three points, one per row.
+Why: 3 x 3 fits both shapes; one point per row is the documented shape and the one `WGSLLA2ENU` gives. Cost: exactly three points given on their side (for example straight from `WGSXYZ2ENU`, which gives 3 x N) came out right before and now do not.
+Affects: B001, Functions/GPS.m, callers (asked in REQ_GPSClass_W009).

@@ -8,6 +8,11 @@
 %     2023_06_28
 %     -- updated installer
 %     -- generalized code to account for 3 x N or N x 3 input orientations
+%     2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- the Utilities folder is kept between runs, unless
+%     flag_reinstall_utilities is set to 1 below; before, every run deleted
+%     it, and a second run did not install it again
+%     -- round-trip checks now catch negative errors too (added abs)
 
 
 %% Prep the workspace
@@ -51,9 +56,13 @@ library_url{ith_library}     = 'https://github.com/ivsg-psu/Errata_Tutorials_Deb
 
 
 %% Clear paths and folders, if needed
-if 1==1
+% Set this to 1 to DELETE the whole Utilities folder and download the
+% libraries again. Leave it at 0 to keep what is already installed.
+flag_reinstall_utilities = 0;
+if 1==flag_reinstall_utilities
 
     fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+    clear flag_GPSClass_Folders_Initialized % so that the next section installs again
 
 end
 
@@ -122,7 +131,7 @@ plot(ENU_data(:,1),ENU_data(:,2),'-','Linewidth',3);
 LLA_data_convertedBack  =  gps_object.ENU2WGSLLA(ENU_data);
 
 % Make sure we get what we started with
-max_errors = max(LLA_data-LLA_data_convertedBack);
+max_errors = max(abs(LLA_data-LLA_data_convertedBack));
 
 assert(max_errors(1)<1E-12);  % Latitude errror (in degrees)
 assert(max_errors(2)<1E-12);  % Longitude errror (in degrees)
@@ -144,7 +153,7 @@ plot(ENU_data(:,1),ENU_data(:,2),'-','Linewidth',3);
 LLA_data_convertedBack  =  gps_object.ENU2WGSLLA(ENU_data');
 
 % Make sure we get what we started with
-max_errors = max(LLA_data-LLA_data_convertedBack);
+max_errors = max(abs(LLA_data-LLA_data_convertedBack));
 
 assert(max_errors(1)<1E-12);  % Latitude errror (in degrees)
 assert(max_errors(2)<1E-12);  % Longitude errror (in degrees)

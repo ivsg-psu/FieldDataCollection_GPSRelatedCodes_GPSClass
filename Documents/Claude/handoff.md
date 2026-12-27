@@ -1,11 +1,10 @@
-# Handoff — 2026-12-27 05:06 ET
-Was doing: W012, the move to IVSG template v1.10; done and tested by code. Sean's look at the demos (T001) is next.
-Branch: claude/2026-12-27-kit-add (commit: see git log). No merge request yet: it follows T001. The request of 04:47 to the Kit no longer holds.
-Files touched (uncommitted): none after the commit
+# Handoff — 2026-12-27 10:50 ET
+Was doing: preparing the release GPSClass_v2026_12_27; everything known is fixed, tested and in it. Ready to shut down.
+Files touched (uncommitted): none
 Running now: nothing
-Next step: when Sean has answered T001, fix what Sean noted; run `claudeRun_releaseCheck.m` (Claude's scratch folder) again; close the records; send the Kit a new merge and release request (skill merge-and-release).
+Next step: check once that the release GPSClass_v2026_12_27 exists (`gh release list --limit 3`); if not, the merge or the release did not happen.
 Open questions: none
-Waiting on the user: T001
+Waiting on the user: nothing
 Gotchas found this session: in `CLAUDE.md`, Gotchas
 Commit message ready: none
-Context not carried over: none. RepoCensus may answer REQ_GPSClass_W009 (who uses the class).
+Context not carried over: none. RepoCensus may answer REQ_GPSClass_W009 (who uses the class); a caller that gives `ENU2WGSLLA` one point per column then gets a request: write `ENU2WGSLLA(ENU')`.

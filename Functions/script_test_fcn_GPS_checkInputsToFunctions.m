@@ -48,6 +48,17 @@ for type_name = {'path_LLA','point_LLA'}
     fcn_GPS_checkInputsToFunctions([90 180 0], type_name{1}); % the limits themselves are fine
 end
 
+%% Fast Mode Tests
+% (none: there is no fast mode here)
+
+%% BUG cases
+% (none yet)
+
+%% Fail conditions
+if 1==0
+    % (none here: wrong inputs are tested above, in TEST cases)
+end
+
 %% Functions follow
 function fcn_INTERNAL_checkError(function_to_call, expected_words)
 % Passes only if the call gives an error whose message has the expected words

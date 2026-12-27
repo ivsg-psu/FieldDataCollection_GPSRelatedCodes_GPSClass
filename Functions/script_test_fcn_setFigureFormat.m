@@ -23,3 +23,14 @@ fcn_setFigureFormat;
 assert(strcmp(get(axesHandle,'FontName'), 'Times New Roman'))
 assert(strcmp(warningID, 'GPS:oldName:setFigureFormat'))
 assert(contains(warningText, 'write fcn_GPS_setFigureFormat in its place'))
+
+%% Fast Mode Tests
+% (none: there is no fast mode here)
+
+%% BUG cases
+% (none yet)
+
+%% Fail conditions
+if 1==0
+    % (none here: wrong inputs are tested above, in TEST cases)
+end

@@ -59,6 +59,9 @@ catch ME
 end
 assert(contains(message, 'convertMode must be one of'))
 
+%% Fast Mode Tests
+% -1 (no figures, no files) is tested in DEMO case 10001 and TEST case 20001
+
 %% BUG case 90001: altitude errors were multiplied by the meters in a degree
 % A stand-in for the class adds a known error to a right answer:
 % 1e-6 degrees of latitude (0.111 m) and 2 m of altitude.
@@ -89,6 +92,11 @@ assert(abs(largest_in_meters - 2) < 1e-6)     % the 2 m of altitude stay 2 m
 assert(isequal(size(result.diffAg13), [4 3]))
 assert(max(abs(result.diffAg13 - known_error), [], 'all') < 1e-6)
 close all
+
+%% Fail conditions
+if 1==0
+    % (none here: wrong inputs are tested above, in TEST cases)
+end
 
 %% Functions follow
 function largest_value = fcn_INTERNAL_largestShown(words_in_label, unit_in_label)

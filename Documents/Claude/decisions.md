@@ -53,3 +53,8 @@ Remove `Releases/` and `Images/Old/` ("Remove both"). Replace the two root scrip
 Why: the move to IVSG template v1.10. The Kit's session passed on Sean's word of 04:45: "No releases of repos that have known issues".
 Affects: W012, script_demo_GPS.m, DemoScripts/, Functions/, Data/, Images/.
 Later the same morning, also by click: "Yes, update it" (`CLAUDE.md` after the template move, facts only).  ← Q009 A
+
+## D010 · 2026-12-27 10:49 ET · Sean Brennan, in the Kit's chat, passed on by the Kit
+"For GPS, there's still some functions that don't follow the template format: fcn_GPS_<name>. There's 2 of them: fcn_compareCSConversion and fcn_setFigureFormat. These are simple name changes and can start now."
+State then: both were already renamed in commit 5a72c99, and the files with the old names are the wrappers of D009. They stay, unless Sean says otherwise.
+Affects: W014, style_exceptions.md.

@@ -1,5 +1,5 @@
 # Work queue: GPSClass   (updated 2026-12-27)
-Next IDs: Q010 · S001 · W014 · D010 · T002 · B005 · L001 · R001
+Next IDs: Q010 · S001 · W015 · D011 · T002 · B005 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -13,29 +13,14 @@ Next IDs: Q010 · S001 · W014 · D010 · T002 · B005 · L001 · R001
 - **The standalone functions**: `Functions/fcn_GPS_*.m`, the same conversions without the class, written to test it.
 - **LLA, ENU, ECEF (or XYZ)**: latitude-longitude-altitude; east-north-up from a base station; earth-centered coordinates.
 - **Base station**: the point where ENU is zero; the default is at the Penn State test track.
-- **DebugTools**: the IVSG library that this repo's demo downloads into `Utilities/`.
+- **DebugTools**: the IVSG library that holds the release check; the code itself does not need it.
 
 ## Priorities
-*As of: 2026-12-27 05:06*
+*As of: 2026-12-27 10:50*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 People who install the class get the corrected conversions, in a repo that follows the current template
-*All known wrong results are fixed, and the repo is on IVSG template v1.10. The released class, GPSClass_v2023_06_29, still has the errors.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Sean looks at the three demos, then one merge and one release.
-- **Why:** The released class converts exactly three points wrongly and can hang at satellite heights.
-- **How:** Sean runs the demo script and watches the demos; Claude fixes what Sean notes, then sends the release request.
-- **Then:** Sean merges and makes the release GPSClass_v2026_12_27.
-- **Next by:** Sean
-- **Next:** T001, below.
-- **Sean's part:** Light: watch three demos, 5 min; then one merge and one release, 15 min
-- **Duration:** Claude 15 min, Sean 20 min
-- **Can start:** now
-- **Waits on:** Sean's look at the demos (T001)
-- **As of:** 2026-12-27 05:06
-- **W-items:**
-  - T001 (Sean, light): the look and the pace of the three demos
+No open cards: everything known is in the release GPSClass_v2026_12_27.
+
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
@@ -44,10 +29,7 @@ Next IDs: Q010 · S001 · W014 · D010 · T002 · B005 · L001 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T001** The look and the pace of the three demos. Code has checked that they play to the end, print nothing and show the right numbers; only a person can judge how they read.
-  - In MATLAB, open `script_demo_GPS.m` in this repo and run it. In the menu, press "play all" (the triangle with 1 → 3).
-  - Judge: is the text above each plot clear, is there time to read it, is anything hard to see or in the wrong place?
-  - Answer "T001: pass", or name the demo and panel, for example "demo 2, panel 5: ...".
+- 
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -62,6 +44,8 @@ Next IDs: Q010 · S001 · W014 · D010 · T002 · B005 · L001 · R001
 
 
 ## Finished (newest first)
+- 2026-12-27 T001: the three demos, passed. Sean, 10:49 AM, in the Kit's chat, passed on by the Kit: "The demos have been reviewed for GPS - they look great, and are very clear both conceptually and in presentation."
+- 2026-12-27 W014: checked for the release: no code calls the two old function names except their wrappers and tests; every other function has the form `fcn_GPS_<name>`; `GPS.m` is a class. The wrappers are recorded in `style_exceptions.md`. The test scripts show all of the template's sections.
 - 2026-12-27 W013: `CLAUDE.md` brought up to date after the template move (Sean's yes: Q009 A).
 - 2026-12-27 W012: the repo is on IVSG template v1.10: main demo with menu, three demos as panels with explanation files, empty dependency list, tests for every function, standard flags, README with release notes, pictures named after their use, `Releases/` and `Images/Old/` removed. Commit 5a72c99. Release check: 161 of 161 sections passed, no warnings; the class test 14 of 14; a fresh clone from GitHub ran all three demos. Every file inside the removed zips matches a version in git history (compared by git's own SHA-1).
 - 2026-12-27 W011: clean install tried with the real download (Sean's yes: Q004 A): the demo ran to the end in an empty folder, 7 s.

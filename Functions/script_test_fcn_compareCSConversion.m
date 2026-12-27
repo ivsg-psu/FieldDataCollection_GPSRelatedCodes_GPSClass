@@ -25,3 +25,14 @@ new_result = fcn_GPS_compareCSConversion('enu2xyz', path_ENU, reference_LLA, gps
 assert(isequal(old_result, new_result))
 assert(strcmp(warning_ID, 'GPS:oldName:compareCSConversion'))
 assert(contains(warning_text, 'write fcn_GPS_compareCSConversion in its place'))
+
+%% Fast Mode Tests
+% (none: there is no fast mode here)
+
+%% BUG cases
+% (none yet)
+
+%% Fail conditions
+if 1==0
+    % (none here: wrong inputs are tested above, in TEST cases)
+end

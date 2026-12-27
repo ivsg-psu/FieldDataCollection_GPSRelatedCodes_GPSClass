@@ -43,3 +43,14 @@ catch ME
     message = ME.message;
 end
 assert(contains(message, 'must be the handle of an open figure'))
+
+%% Fast Mode Tests
+% (none: there is no fast mode here)
+
+%% BUG cases
+% (none yet)
+
+%% Fail conditions
+if 1==0
+    % (none here: wrong inputs are tested above, in TEST cases)
+end

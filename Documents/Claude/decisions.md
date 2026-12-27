@@ -74,3 +74,7 @@ Later the same day, by click in this repo's chat (read at 15:15): "Yes, update i
 ## D013 · 2026-12-27 15:25 ET · Sean Brennan, in the Kit's chat, passed on by the Kit
 "Release is blocked until all fixes are in, template is followed, and all items that can reasonably be fixed are fixed. Incorrect naming convention on functions is clearly a fixable item."
 Affects: W017, W018, the release GPSClass_v2026_12_27 (its request of 3:16 PM is withdrawn).
+
+## D014 · 2026-12-27, just after 15:25 ET · Sean Brennan, by click in the Kit's chat, passed on by the Kit
+"Delete both" (Kit Q400 A): the files `fcn_compareCSConversion.m` and `fcn_setFigureFormat.m`, which still had the old names. Old code that calls them stops with an "undefined function" error; the release notes give the new names.  ← Q013 A
+Affects: W018, README.md, style_exceptions.md. Supersedes D009 for these two files (the wrappers of Q008).

@@ -158,8 +158,7 @@ This repo needs no other library: its list of libraries, dependencies.json, is e
     <br>
   </li> 
 	<li>
-    fcn_GPS_setFigureFormat.m : Gives a figure the size, font and grid of the comparison figures below. Its old name, fcn_setFigureFormat, still works, with a warning.
-    <br>
+    fcn_GPS_setFigureFormat.m : Gives a figure the size, font and grid of the comparison figures below.    <br>
   </li> 
 	<li>
     fcn_GPS_demoPanels.m, fcn_GPS_demoMenu.m, fcn_GPS_demoIcon.m : Play the demos, show their menu, and draw their buttons. They are copies from the IVSG template.
@@ -222,7 +221,7 @@ for any function to view function details.
 ## Comparing coordinate system conversion algorithms
 This section lists comparison of the coordinate conversion algorithms for LLA, ENU and ECEF, from the GPS class, standalone code, and MATLAB built-in code.
 
-The function fcn_GPS_compareCSConversion.m is used to generate all the plots in this section. (Its old name, fcn_compareCSConversion, still works, with a warning.) The demo script_demo_GPS_compareMethods shows the same comparison step by step. 
+The function fcn_GPS_compareCSConversion.m is used to generate all the plots in this section. The demo script_demo_GPS_compareMethods shows the same comparison step by step. 
 
 ### LLA to ECEF
 
@@ -424,7 +423,9 @@ Corrects the GPS class for exactly three points, for several points at once and 
 * **New warnings:** code that gives points one per column, an altitude outside -500 to 15000 meters, or three XYZ points in columns now prints a warning. Each has a name, so you can switch it off: `GPS:points:notNx3`, `GPS:points:outsideLimits`, `GPS:points:maybeColumns` and `GPS:points:outputIsNx3`.
 * **An error where a call used to hang:** `WGSXYZ2LLA` and `ENU2WGSLLA` used to run forever for some points. Up to the distance of the moon they now give the answer. For points very much farther away they may stop with the error `GPS:WGSXYZ2LLA:didNotSettle`, and `fcn_GPS_xyz2lla` with `GPS:xyz2lla:didNotSettle`, so code that converts such points must be ready for it.
 * **Main script:** `script_test_GPSclass` is now `script_demo_GPS`. The comparison script in the root folder is now the demo `script_demo_GPS_compareMethods`.
-* **Two functions have new names:** `fcn_GPS_compareCSConversion` (was `fcn_compareCSConversion`) and `fcn_GPS_setFigureFormat` (was `fcn_setFigureFormat`). The old names still work, with a warning that says what to write instead.
+* **Two functions have new names, and the old names no longer work.** Code that calls an old name stops with an "Undefined function" error. Write the new name in its place; the inputs and outputs are the same:
+  * before: `fcn_compareCSConversion`, now: `fcn_GPS_compareCSConversion`
+  * before: `fcn_setFigureFormat`, now: `fcn_GPS_setFigureFormat`
 * **Sample paths:** the three `sample_path_..._data.csv` files are now in the Data folder.
 
 **Known issues**

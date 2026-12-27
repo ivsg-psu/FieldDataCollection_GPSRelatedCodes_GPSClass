@@ -64,13 +64,30 @@ function fcn_GPS_checkInputsToFunctions(...
 % This function was written on 2021_01_25 by Satya Prasad
 % Questions or comments? szm888@psu.edu
 
-% Revision history:
+% REVISION HISTORY:
 %      2021_01_25:
 %      -- first write of the code moving this functionality out of all
 %      functions
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - IVSG template v1.10: input checks and debugging can be switched from
+%   % outside, with MATLABFLAG_GPS_FLAG_CHECK_INPUTS and
+%   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
+
+% TO-DO:
+% - (none)
 
 flag_do_debug = 0; % Flag to debug the results
 flag_check_inputs = 1; % Flag to perform input checking
+
+% The two flags can be set for the whole library from outside (set by
+% script_demo_GPS)
+MATLABFLAG_GPS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_GPS_FLAG_CHECK_INPUTS");
+MATLABFLAG_GPS_FLAG_DO_DEBUG = getenv("MATLABFLAG_GPS_FLAG_DO_DEBUG");
+if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO_DEBUG)
+    flag_do_debug = str2double(MATLABFLAG_GPS_FLAG_DO_DEBUG);
+    flag_check_inputs = str2double(MATLABFLAG_GPS_FLAG_CHECK_INPUTS);
+end
 
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>

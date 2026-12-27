@@ -20,23 +20,23 @@ fprintf(1, 'OUTPUT: Point in ENU coordinate system is ( %.4f, %.4f, %.4f ) \n', 
 assert(max(abs(path_ENU)) < 1e-3)
 
 %% DEMO case 10002: two points, with a plot
-fig_num = 10002;
+figNum = 10002;
 path_XYZ = [1016990.6723, -4727731.8284, 4145310.3562;...
              977196.6307, -4756316.1339, 4122279.0630];
 reference_LLA = [40.7934, -77.8600, 351.7392];
-path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, fig_num);
+path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, figNum);
 assert(max(abs(path_ENU - [0 0 0; -44915.4256, -30226.1806, -226.4526]), [], 'all') < 1e-3)
-assert(~isempty(findall(groot, 'Type', 'figure', 'Number', fig_num)))
+assert(~isempty(findall(groot, 'Type', 'figure', 'Number', figNum)))
 
 %% DEMO case 10003: many points, with a plot
-fig_num = 10003;
+figNum = 10003;
 path_XYZ = readmatrix('sample_path_XYZ_data.csv');
 reference_LLA = [40.7934, -77.8600, 351.7392];
-path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, fig_num);
+path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, figNum);
 assert(isequal(size(path_ENU), size(path_XYZ)))
 path_XYZ_back = fcn_GPS_enu2xyz(path_ENU, reference_LLA); % the way back must give the start
 assert(max(abs(path_XYZ_back - path_XYZ), [], 'all') < 1e-6) % meters
-assert(~isempty(findall(groot, 'Type', 'figure', 'Number', fig_num)))
+assert(~isempty(findall(groot, 'Type', 'figure', 'Number', figNum)))
 
 %% TEST case 20001: at latitude 0 and longitude 0, up is X, east is Y, north is Z
 earth_radius = 6378137; % WGS84, at the equator (m)

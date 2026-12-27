@@ -47,3 +47,9 @@ Affects: nothing to change.
 ## D008 · 2026-12-27 04:46 ET · Sean Brennan, by click in this repo's chat
 "Yes, download once" (DebugTools_v2023_04_22, for the clean install test) and "Yes, update it" (`CLAUDE.md`, facts only).  ← Q004 A, Q005 A
 Affects: W010, W011.
+
+## D009 · 2026-12-27, between 04:48 and 05:00 ET · Sean Brennan, by click in this repo's chat
+Remove `Releases/` and `Images/Old/` ("Remove both"). Replace the two root scripts by the template's names and move the sample files ("Yes, replace them"). For `fcn_compareCSConversion` and `fcn_setFigureFormat`: "(B) but keep wrapped versions of their old name that exposes a warning and indicates the fix."  ← Q006 A, Q007 A, Q008 B
+Why: the move to IVSG template v1.10. The Kit's session passed on Sean's word of 04:45: "No releases of repos that have known issues".
+Affects: W012, script_demo_GPS.m, DemoScripts/, Functions/, Data/, Images/.
+Later the same morning, also by click: "Yes, update it" (`CLAUDE.md` after the template move, facts only).  ← Q009 A

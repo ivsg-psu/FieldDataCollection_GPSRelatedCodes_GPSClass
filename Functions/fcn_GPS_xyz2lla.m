@@ -4,7 +4,7 @@ function path_LLA = fcn_GPS_xyz2lla(path_XYZ, varargin)
 % system. This is written to test the GPS class.
 %
 % FORMAT:
-%   path_LLA = fcn_GPS_xyz2lla(path_XYZ, fig_num)
+%   path_LLA = fcn_GPS_xyz2lla(path_XYZ, figNum)
 %
 % INPUTS:
 %   path_XYZ: a path(s) as Nx3 vector in ECEF coordinate system
@@ -22,7 +22,7 @@ function path_LLA = fcn_GPS_xyz2lla(path_XYZ, varargin)
 % Questions or comments? szm888@psu.edu
 % Reference: http://read.pudn.com/downloads559/sourcecode/others/2303011/gps_matlab/Wgsxyz2lla.m__.htm
 
-% Revision history:
+% REVISION HISTORY:
 %   2021_01_14:
 %       - wrote the code
 %   2021_01_25:
@@ -30,10 +30,27 @@ function path_LLA = fcn_GPS_xyz2lla(path_XYZ, varargin)
 %   2021_01_28:
 %       - Added a for loop so that the function will work for multiple
 %       points as well
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - IVSG template v1.10: input checks and debugging can be switched from
+%   % outside, with MATLABFLAG_GPS_FLAG_CHECK_INPUTS and
+%   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
+
+% TO-DO:
+% - (none)
 
 flag_do_debug     = 0; % Flag to plot the results for debugging
 flag_do_plots     = 0; % Flag to plot the final results
 flag_check_inputs = 1; % Flag to perform input checking
+
+% The two flags can be set for the whole library from outside (set by
+% script_demo_GPS)
+MATLABFLAG_GPS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_GPS_FLAG_CHECK_INPUTS");
+MATLABFLAG_GPS_FLAG_DO_DEBUG = getenv("MATLABFLAG_GPS_FLAG_DO_DEBUG");
+if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO_DEBUG)
+    flag_do_debug = str2double(MATLABFLAG_GPS_FLAG_DO_DEBUG);
+    flag_check_inputs = str2double(MATLABFLAG_GPS_FLAG_CHECK_INPUTS);
+end
 
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
@@ -65,13 +82,13 @@ end
 
 % Does user want to show the plots?
 if 2 == nargin
-    fig_num = varargin{1};
-    figure(fig_num);
+    figNum = varargin{1};
+    figure(figNum);
     flag_do_plots = 1;
 else
     if flag_do_debug
         fig = figure;
-        fig_num = fig.Number;
+        figNum = fig.Number;
         flag_do_plots = 1;
     end
 end
@@ -169,7 +186,7 @@ end
 %                           |___/ 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
-    figure(fig_num)
+    figure(figNum)
     clf
     tiledlayout(2,1)
     

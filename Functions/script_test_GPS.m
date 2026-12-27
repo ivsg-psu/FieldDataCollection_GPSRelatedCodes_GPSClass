@@ -45,12 +45,15 @@ assert(max(abs(gpsObject.WGSLLA2XYZ(90,  0, 0) - [0; 0; earthPolarRadius])) < 1e
 
 %% TEST case 20002: WGSXYZ2LLA, points whose answer is known from geometry
 gpsObject = GPS(0, 0, 0);
+earthRadius      = 6378137;                               % WGS84, at the equator (m)
+earthPolarRadius = earthRadius*(1 - 1/298.257223563);     % WGS84, at the pole (m)
 assert(max(abs(gpsObject.WGSXYZ2LLA([earthRadius+100, 0, 0])      - [ 0;  0; 100])) < 1e-6)
 assert(max(abs(gpsObject.WGSXYZ2LLA([0, earthRadius, 0])          - [ 0; 90;   0])) < 1e-6)
 assert(max(abs(gpsObject.WGSXYZ2LLA([0, 0, earthPolarRadius+50])  - [90;  0;  50])) < 1e-6)
 
 %% TEST case 20003: at latitude 0 and longitude 0, up is X, east is Y, north is Z
 gpsObject = GPS(0, 0, 0);
+earthRadius = 6378137; % WGS84, at the equator (m)
 assert(max(abs(gpsObject.WGSXYZ2ENU([earthRadius+3, 1, 2]) - [1; 2; 3])) < 1e-6)
 assert(max(abs(gpsObject.ENU2WGSXYZ([1 2 3]) - [earthRadius+3; 1; 2])) < 1e-6)
 

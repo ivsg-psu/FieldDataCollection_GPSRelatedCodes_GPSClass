@@ -25,17 +25,34 @@ function path_LLA = fcn_GPS_enu2lla(path_ENU, reference_LLA, varargin)
 % This function was written on 2021_01_14 by Satya Prasad
 % Questions or comments? szm888@psu.edu
 
-% Revision history:
+% REVISION HISTORY:
 %   2021_01_14:
 %       - wrote the code
 % 2021_01_25:
 %       - Added function to check inputs
 % 2021_01_28:
 %       - For loop is removed as it is moved to fcn_GPS_xyz2lla.M
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - IVSG template v1.10: input checks and debugging can be switched from
+%   % outside, with MATLABFLAG_GPS_FLAG_CHECK_INPUTS and
+%   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
+
+% TO-DO:
+% - (none)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_do_plots = 0; % Flag to plot the final results
 flag_check_inputs = 1; % Flag to perform input checking
+
+% The two flags can be set for the whole library from outside (set by
+% script_demo_GPS)
+MATLABFLAG_GPS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_GPS_FLAG_CHECK_INPUTS");
+MATLABFLAG_GPS_FLAG_DO_DEBUG = getenv("MATLABFLAG_GPS_FLAG_DO_DEBUG");
+if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO_DEBUG)
+    flag_do_debug = str2double(MATLABFLAG_GPS_FLAG_DO_DEBUG);
+    flag_check_inputs = str2double(MATLABFLAG_GPS_FLAG_CHECK_INPUTS);
+end
 
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
@@ -68,13 +85,13 @@ end
 
 % Does user want to show the plots?
 if 3 == nargin
-    fig_num = varargin{1};
-    figure(fig_num);
+    figNum = varargin{1};
+    figure(figNum);
     flag_do_plots = 1;
 else
     if flag_do_debug
         fig = figure;
-        fig_num = fig.Number;
+        figNum = fig.Number;
         flag_do_plots = 1;
     end
 end
@@ -104,7 +121,7 @@ path_LLA  = fcn_GPS_xyz2lla(point_XYZ); % ECEF to Geodetic transformation
 %                           |___/ 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
-    figure(fig_num)
+    figure(figNum)
     clf
     tiledlayout(2,1)
     

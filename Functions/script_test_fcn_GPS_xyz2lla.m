@@ -20,24 +20,24 @@ assert(max(abs(path_LLA(1:2) - [40.7934, -77.8600])) < 1e-8) % degrees
 assert(abs(path_LLA(3) - 351.7392) < 1e-3)                  % meters
 
 %% DEMO case 10002: two points, with a plot
-fig_num = 10002;
+figNum = 10002;
 path_XYZ = [1016990.6723, -4727731.8284, 4145310.3562;...
              977196.6307, -4756316.1339, 4122279.0630];
-path_LLA = fcn_GPS_xyz2lla(path_XYZ, fig_num);
+path_LLA = fcn_GPS_xyz2lla(path_XYZ, figNum);
 expected_LLA = [40.7934, -77.8600, 351.7392;...
                 40.52, -78.39, 355];
 assert(max(abs(path_LLA(:,1:2) - expected_LLA(:,1:2)), [], 'all') < 1e-8) % degrees
 assert(max(abs(path_LLA(:,3) - expected_LLA(:,3))) < 1e-3)                % meters
-assert(~isempty(findall(groot, 'Type', 'figure', 'Number', fig_num)))
+assert(~isempty(findall(groot, 'Type', 'figure', 'Number', figNum)))
 
 %% DEMO case 10003: many points, with a plot
-fig_num = 10003;
+figNum = 10003;
 path_XYZ = readmatrix('sample_path_XYZ_data.csv');
-path_LLA = fcn_GPS_xyz2lla(path_XYZ, fig_num);
+path_LLA = fcn_GPS_xyz2lla(path_XYZ, figNum);
 assert(isequal(size(path_LLA), size(path_XYZ)))
 path_XYZ_back = fcn_GPS_lla2xyz(path_LLA); % the way back must give the start
 assert(max(abs(path_XYZ_back - path_XYZ), [], 'all') < 1e-5) % meters
-assert(~isempty(findall(groot, 'Type', 'figure', 'Number', fig_num)))
+assert(~isempty(findall(groot, 'Type', 'figure', 'Number', figNum)))
 
 %% TEST case 20001: points whose answer is known from geometry
 earth_radius       = 6378137;                           % WGS84, at the equator (m)

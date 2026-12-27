@@ -1,17 +1,31 @@
 function fcn_setFigureFormat
-% Setting figure properties
-fwidth=640;%
-fheight=350;%
-fright=100;%
-fbottom=400;%
-set(gcf,'position',[fright,fbottom,fwidth,fheight],'color','w');
+% fcn_setFigureFormat
+% The old name of fcn_GPS_setFigureFormat. It does the same to the current
+% figure, and gives a warning that says what to change in your code.
+%
+% FORMAT:
+%
+%       fcn_setFigureFormat
+%
+% INPUTS and OUTPUTS: (none)
+%
+% DEPENDENCIES: fcn_GPS_setFigureFormat
+%
+% EXAMPLES: see the script: script_test_fcn_setFigureFormat
 
-% Settings properties for axes
-axes_handle = gca;
-set(axes_handle, 'FontName', 'Times New Roman', 'FontSize', 12,'LineWidth',1.5);
-grid on;
-axes_handle.GridLineStyle = '-';
-axes_handle.GridColor = 'k';
-axes_handle.GridAlpha = 0.2;
-box on;
-end
+% REVISION HISTORY:
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Wrote the code, to keep the old name working. The input checks and
+%   % debugging (MATLABFLAG_GPS_FLAG_CHECK_INPUTS and
+%   % MATLABFLAG_GPS_FLAG_DO_DEBUG) are in fcn_GPS_setFigureFormat
+
+% TO-DO:
+% - (none)
+
+warning('GPS:oldName:setFigureFormat', ...
+    ['fcn_setFigureFormat has a new name: fcn_GPS_setFigureFormat. ' ...
+    'To fix this, write fcn_GPS_setFigureFormat in its place in your code.']);
+fcn_GPS_setFigureFormat;
+
+end % Ends fcn_setFigureFormat

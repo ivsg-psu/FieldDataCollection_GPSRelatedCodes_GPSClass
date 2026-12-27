@@ -13,6 +13,7 @@
 %   % * Wrote the script, with a case for the bug where ENU2WGSLLA turned
 %   %   three correct points on their side, and one for the bug where
 %   %   WGSXYZ2LLA never finished at satellite heights
+% - Layout of IVSG template v1.10: section banners, figure numbers, titles
 
 % TO-DO:
 % - (none)
@@ -20,24 +21,80 @@
 %% Set up the workspace
 close all
 
-%% Demo cases
-% DEMO figures start with 1; the class does not plot, so no figure opens
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+%
+% Each DEMO case is written to be copied: the call is on its own line,
+% exactly as a person would type it, with a comment explaining each input.
+% Anything only the test needs is marked "For automatic testing only".
+% Checks that need captured output (evalc) or hidden setup go in the TEST
+% cases below, never here.
 
-%% DEMO case 10001: LLA to ENU and back, one point
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: LLA to ENU and back, one point
+figNum = 10001;
+titleString = 'DEMO case: LLA to ENU and back, one point';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(40.7934, -77.8600, 351.7392); % base station: latitude (deg), longitude (deg), altitude (m)
+% The call, exactly as you would type it:
 pointENU  = gpsObject.WGSLLA2ENU(40.7934, -77.8600, 361.7392); % a point 10 m above the base station
 pointLLA  = gpsObject.ENU2WGSLLA(pointENU);
 
+
+% For automatic testing only: check the results
+% Check variable types
+assert(isnumeric(pointENU));
+
+% Check variable sizes and values
 assert(isequal(size(pointENU), [1 3]))
 assert(isequal(size(pointLLA), [1 3]))
 assert(max(abs(pointENU - [0 0 10])) < 1e-6)                 % meters
 assert(max(abs(pointLLA(1:2) - [40.7934, -77.8600])) < 1e-10) % degrees
 assert(abs(pointLLA(3) - 361.7392) < 1e-6)                   % meters
 
-%% Test cases
-% TEST cases start with 2
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
-%% TEST case 20001: WGSLLA2XYZ, points whose answer is known from geometry
+%% Check assertions for basic operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: WGSLLA2XYZ, points whose answer is known from geometry
+figNum = 20001;
+titleString = 'TEST case: WGSLLA2XYZ, points whose answer is known from geometry';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(0, 0, 0);
 earthRadius      = 6378137;                               % WGS84, at the equator (m)
 earthPolarRadius = earthRadius*(1 - 1/298.257223563);     % WGS84, at the pole (m)
@@ -46,7 +103,16 @@ assert(max(abs(gpsObject.WGSLLA2XYZ( 0, 90, 0) - [0 earthRadius 0])) < 1e-6)
 assert(max(abs(gpsObject.WGSLLA2XYZ(90,  0, 0) - [0 0 earthPolarRadius])) < 1e-6)
 assert(isequal(size(gpsObject.WGSLLA2XYZ(90, 0, 0)), [1 3])) % one point is one row
 
-%% TEST case 20002: WGSXYZ2LLA, points whose answer is known from geometry
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: WGSXYZ2LLA, points whose answer is known from geometry
+figNum = 20002;
+titleString = 'TEST case: WGSXYZ2LLA, points whose answer is known from geometry';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(0, 0, 0);
 earthRadius      = 6378137;                               % WGS84, at the equator (m)
 earthPolarRadius = earthRadius*(1 - 1/298.257223563);     % WGS84, at the pole (m)
@@ -55,13 +121,31 @@ assert(max(abs(gpsObject.WGSXYZ2LLA([0, earthRadius, 0])          - [ 0 90   0])
 assert(max(abs(gpsObject.WGSXYZ2LLA([0, 0, earthPolarRadius+50])  - [90  0  50])) < 1e-6)
 assert(isequal(size(gpsObject.WGSXYZ2LLA([earthRadius, 0, 0])), [1 3])) % one point is one row
 
-%% TEST case 20003: at latitude 0 and longitude 0, up is X, east is Y, north is Z
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: at latitude 0 and longitude 0, up is X, east is Y, north is Z
+figNum = 20003;
+titleString = 'TEST case: at latitude 0 and longitude 0, up is X, east is Y, north is Z';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(0, 0, 0);
 earthRadius = 6378137; % WGS84, at the equator (m)
 assert(max(abs(gpsObject.WGSXYZ2ENU([earthRadius+3, 1, 2]) - [1 2 3])) < 1e-6)
 assert(max(abs(gpsObject.ENU2WGSXYZ([1 2 3]) - [earthRadius+3 1 2])) < 1e-6)
 
-%% TEST case 20004: the class agrees with the standalone functions on the sample path
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: the class agrees with the standalone functions on the sample path
+figNum = 20004;
+titleString = 'TEST case: the class agrees with the standalone functions on the sample path';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 referenceLLA = [40.8623031194444, -77.8362636138889, 333.817];
 gpsObject    = GPS(referenceLLA(1), referenceLLA(2), referenceLLA(3));
 pathLLA      = readmatrix('sample_path_LLA_data.csv');
@@ -72,7 +156,16 @@ pathLLABack  = gpsObject.ENU2WGSLLA(pathENU);
 assert(max(abs(pathLLABack(:,1:2) - pathLLA(:,1:2)), [], 'all') < 1e-10) % degrees
 assert(max(abs(pathLLABack(:,3)   - pathLLA(:,3))) < 1e-6)               % meters
 
-%% TEST case 20005: a path given on its side (3 x N) is turned to N x 3
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: a path given on its side (3 x N) is turned to N x 3
+figNum = 20005;
+titleString = 'TEST case: a path given on its side (3 x N) is turned to N x 3';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 pathENU     = [0 0 0; 100 200 3; -500 40 10; 7 8 9];
 gpsObject   = GPS(40.7934, -77.8600, 351.7392);
 expectedLLA = gpsObject.ENU2WGSLLA(pathENU);
@@ -81,7 +174,16 @@ assert(isequal(size(actualLLA), [4 3]))
 assert(isequal(actualLLA, expectedLLA))
 assert(isequal(gpsObject.ENU2WGSLLA(pathENU(2,:)'), expectedLLA(2,:))) % one point as a column
 
-%% TEST case 20006: WGSXYZ2LLA always finishes, also where no exact answer exists
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: WGSXYZ2LLA always finishes, also where no exact answer exists
+figNum = 20006;
+titleString = 'TEST case: WGSXYZ2LLA always finishes, also where no exact answer exists';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 % So far away that a double cannot hold the position to a micrometer: each
 % point must give the right direction, or an error that says why it cannot
 gpsObject = GPS(0, 0, 0);
@@ -103,7 +205,16 @@ for ithPoint = 1:1000
 end
 fprintf(1, 'Very far points: %d answers, %d errors that say why.\n', numAnswers, numErrors);
 
-%% TEST case 20007: what one method gives, the next one takes, for 1 to 4 points
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: what one method gives, the next one takes, for 1 to 4 points
+figNum = 20007;
+titleString = 'TEST case: what one method gives, the next one takes, for 1 to 4 points';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 fourLLA   = [40.80 -77.85 350; 40.81 -77.86 360; 40.82 -77.87 370; 40.83 -77.88 380];
 gpsObject = GPS(40.7934, -77.8600, 351.7392);
 gpsObject.WGSXYZ2ENU([6378137 0 0]); % so that the message about the new output layout is behind us
@@ -122,7 +233,16 @@ end
 onePoint = gpsObject.WGSXYZ2LLA(gpsObject.WGSLLA2XYZ(40.80, -77.85, 350));
 assert(max(abs(onePoint - fourLLA(1,:))) < 1e-6)
 
-%% TEST case 20008: every method follows the layout rule, for 1 to 4 points
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: every method follows the layout rule, for 1 to 4 points
+figNum = 20008;
+titleString = 'TEST case: every method follows the layout rule, for 1 to 4 points';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 % Points are N x 3, one per row. 3 x N still works, with a warning. 3 x 3 is
 % always read as one point per row.
 gpsObject = GPS(40.7934, -77.8600, 351.7392);
@@ -156,7 +276,16 @@ for ithMethod = 1:size(methodsToTest,1)
     end
 end
 
-%% TEST case 20009: WGSLLA2ENU, whose points come as three lists
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: WGSLLA2ENU, whose points come as three lists
+figNum = 20009;
+titleString = 'TEST case: WGSLLA2ENU, whose points come as three lists';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(40.7934, -77.8600, 351.7392);
 fourLLA = [40.80 -77.85 350; 40.81 -77.86 360; 40.82 -77.87 370; 40.83 -77.88 380];
 for numPoints = 1:4
@@ -174,7 +303,16 @@ for numPoints = 1:4
     end
 end
 
-%% TEST case 20010: LLA limits, from both sides, and one warning per call
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: LLA limits, from both sides, and one warning per call
+figNum = 20010;
+titleString = 'TEST case: LLA limits, from both sides, and one warning per call';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(40, -77, 300);
 inside  = [90 0 0; -90 0 0; 0 180 0; 0 -180 0; 0 0 15000; 0 0 -500];
 outside = [0 0 15000.1; 0 0 -500.1]; % altitude only: latitude and longitude are errors
@@ -194,7 +332,16 @@ end
 printed = evalc('gpsObject.WGSLLA2ENU([40;40;40], [-77;-77;-77], [16000;17000;18000]);');
 assert(isscalar(strfind(printed,'Warning'))) % one for the call, not one for each point
 
-%% TEST case 20011: latitudes and longitudes out of range stop with an error, everywhere
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: latitudes and longitudes out of range stop with an error, everywhere
+figNum = 20011;
+titleString = 'TEST case: latitudes and longitudes out of range stop with an error, everywhere';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(40, -77, 300);
 XYZ = fcn_GPS_lla2xyz([40 -77 300]);
 for badPoint = {[90.001 0], [-90.001 0], [0 180.001], [0 -180.001], [40 282.16]}
@@ -229,7 +376,16 @@ catch ME
 end
 assert(contains(message,'subtract 360'))
 
-%% TEST case 20013: the message about the new output layout comes once per session
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: the message about the new output layout comes once per session
+figNum = 20013;
+titleString = 'TEST case: the message about the new output layout comes once per session';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(40.7934, -77.8600, 351.7392);
 GPS.tellOutputIsNx3('reset'); % as in a new MATLAB session
 printed = evalc('for ith = 1:5, gpsObject.WGSXYZ2ENU([6378137 0 0]); gpsObject.ENU2WGSXYZ([1 2 3]); end');
@@ -246,7 +402,16 @@ assert(~contains(printed,'Warning'))
 printed = evalc('gpsObject.ENU2WGSXYZ([1 2 3]);');
 assert(isscalar(strfind(printed,'Warning')))
 
-%% TEST case 20014: three XYZ points in columns bring a warning
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: three XYZ points in columns bring a warning
+figNum = 20014;
+titleString = 'TEST case: three XYZ points in columns bring a warning';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 gpsObject = GPS(40.7934, -77.8600, 351.7392);
 XYZ = fcn_GPS_lla2xyz([40.80 -77.85 350; 40.81 -77.86 360; 40.82 -77.87 370]);
 gpsObject.WGSXYZ2ENU(XYZ); % so that the message about the new output layout is behind us
@@ -260,7 +425,16 @@ for convert = {@(points) gpsObject.WGSXYZ2LLA(points), @(points) gpsObject.WGSXY
     assert(strcmp(warningID,'GPS:points:maybeColumns'))
 end
 
-%% TEST case 20012: a base station outside the limits brings a warning
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: a base station outside the limits brings a warning
+figNum = 20012;
+titleString = 'TEST case: a base station outside the limits brings a warning';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 lastwarn('','');
 gpsObject = GPS(40, -77, 20000);
 [~,warningID] = lastwarn;
@@ -273,12 +447,52 @@ gpsObject.ENU2WGSLLA([1 2 3], 40, -77, 20000);
 [~,warningID] = lastwarn;
 assert(strcmp(warningID,'GPS:points:outsideLimits'))
 
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
 %% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
 % (none: there is no fast mode here)
 
 %% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+% close all;
 
 %% BUG case: ENU2WGSLLA turned exactly three correct points on their side
+figNum = 90001;
+titleString = 'BUG case: ENU2WGSLLA turned exactly three correct points on their side';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 % Three points in one call must give the same answer as one point at a time.
 % 3 x 3 input fits both shapes; the documented one, one point per row, wins.
 pathENU     = [0 0 0; 100 200 3; -500 40 10]; % three points, one per row
@@ -291,7 +505,16 @@ largestErrorDegrees = max(abs(actualLLA(:,1:2) - expectedLLA(:,1:2)), [], 'all')
 fprintf(1, 'Three points in one call: largest difference from one at a time is %.3g degrees.\n', largestErrorDegrees);
 assert(isequal(actualLLA, expectedLLA))
 
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
 %% BUG case: WGSXYZ2LLA never finished at satellite heights
+figNum = 90002;
+titleString = 'BUG case: WGSXYZ2LLA never finished at satellite heights';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
 % Up to the distance of the moon, at low, middle and high latitudes
 gpsObject = GPS(0, 0, 0);
 for heightInKm = [10 400 20000 36000 400000]
@@ -303,8 +526,11 @@ for heightInKm = [10 400 20000 36000 400000]
     end
 end
 
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
 %% Fail conditions
 if 1==0
     % (none here: wrong inputs are tested above, in TEST cases)
 end
-

@@ -1,34 +1,57 @@
-function path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, varargin)
-% fcn_GPS_xyz2enu.m
-% transforms a path(s) in ECEF coordinate system to ENU coordinate system. 
-% This is written to test the GPS class.
+function pathENU = fcn_GPS_xyz2enu(pathXYZ, referenceLLA, varargin)
+% fcn_GPS_xyz2enu
+% Converts points from
+% earth-centered XYZ (also called ECEF) to
+% east, north and up from a base station (ENU).
+% It does the same as the class GPS, in code of its own, so that each can
+% test the other.
 %
 % FORMAT:
-%   path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, figNum)
+%
+%       pathENU = fcn_GPS_xyz2enu(pathXYZ, referenceLLA, (figNum))
 %
 % INPUTS:
-%   path_XYZ: a path(s) as Nx3 vector in ECEF coordinate system
-%       Give N x 3, ONE POINT PER ROW. 3 x N works too, with the warning
-%       GPS:points:notNx3. EXACTLY THREE POINTS (3 x 3) are always read
-%       as one point per row: their size cannot show a mistake. Near the
-%       ground, the warning GPS:points:maybeColumns can mostly tell (its
-%       limits: help fcn_GPS_checkColumnsXYZ).
-%   reference_LLA: a reference point as 1x3 vector in Geodetic coordinate
-%   system
-%   varargin: figure number for debugging or plotting
+%
+%      pathXYZ: the points, an N x 3 matrix, ONE POINT PER ROW:
+%      [X Y Z], in meters.
+%      3 x N works too, with the warning GPS:points:notNx3. EXACTLY THREE
+%      POINTS (3 x 3) are always read as one point per row: their size
+%      cannot show a mistake.
+%      For three points near the ground, the warning
+%      GPS:points:maybeColumns can mostly tell that they are in columns
+%      (what it misses: help fcn_GPS_checkColumnsXYZ).
+%
+%      referenceLLA: the base station, where east, north and up are
+%      zero: [latitude longitude altitude], 1 x 3, in degrees, degrees and
+%      meters
+%
+%     (OPTIONAL INPUTS)
+%
+%      figNum: a figure number to plot the points into, before and after.
+%      Default is no plot.
 %
 % OUTPUTS:
-%   path_ENU: a path(s) as Nx3 vector in ENU coordinate system
+%
+%      pathENU: the converted points, N x 3, one point per row:
+%      [east north up], in meters
+%
+% DEPENDENCIES:
+%
+%      fcn_GPS_arrangePoints
+%      fcn_GPS_checkInputsToFunctions
+%      fcn_GPS_checkColumnsXYZ
+%      fcn_GPS_lla2xyz
 %
 % EXAMPLES:
-%   See the script: script_test_fcn_GPS_xyz2enu.m for a full test suite.
 %
-% Dependencies:
-%       fcn_GPS_checkInputsToFunctions
-%       fcn_GPS_lla2xyz
+%       See the script:
+%       script_test_fcn_GPS_xyz2enu for a full
+%       test suite.
 %
 % This function was written on 2021_01_14 by Satya Prasad
 % Questions or comments? szm888@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %   2021_01_14:
@@ -45,16 +68,18 @@ function path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, varargin)
 % - Points are N x 3, one per row. 3 x N now works, with a warning; 3 x 3 is
 %   % always one point per row
 % - Warns when three XYZ points seem to be in columns
+% - Layout of IVSG template v1.10: header, sections, and every plotting
+%   % call names its figure or axes. No change to inputs, outputs or results
+% - Names of variables in camelCase
 
 % TO-DO:
 % - (none)
 
-flag_do_debug     = 0; % Flag to plot the results for debugging
-flag_do_plots     = 0; % Flag to plot the final results
-flag_check_inputs = 1; % Flag to perform input checking
 
-% The two flags can be set for the whole library from outside (set by
-% script_demo_GPS)
+%% Debugging and Input checks
+
+flag_do_debug = 0; % Flag to plot the results for debugging
+flag_check_inputs = 1; % Flag to perform input checking
 MATLABFLAG_GPS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_GPS_FLAG_CHECK_INPUTS");
 MATLABFLAG_GPS_FLAG_DO_DEBUG = getenv("MATLABFLAG_GPS_FLAG_DO_DEBUG");
 if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO_DEBUG)
@@ -62,134 +87,137 @@ if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO
     flag_check_inputs = str2double(MATLABFLAG_GPS_FLAG_CHECK_INPUTS);
 end
 
-if flag_do_debug
+if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
-    fprintf(1,'Starting function: %s, in file: %s\n', st(1).name, st(1).file);
+    fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
-%% check input arguments
+%% check input arguments?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____                   _       
-%  |_   _|                 | |      
-%    | |  _ __  _ __  _   _| |_ ___ 
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
 %    | | | '_ \| '_ \| | | | __/ __|
 %   _| |_| | | | |_) | |_| | |_\__ \
 %  |_____|_| |_| .__/ \__,_|\__|___/
-%              | |                  
-%              |_| 
+%              | |
+%              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
     % Are there the right number of inputs?
-    if  2 > nargin || 3 < nargin
-        error('Incorrect number of input arguments.')
-    end
+    narginchk(2,3);
 end
 
-% One point per row (3 x N is turned, with a warning)
-path_XYZ = fcn_GPS_arrangePoints(path_XYZ, 'fcn_GPS_xyz2enu');
-reference_LLA = fcn_GPS_arrangePoints(reference_LLA, 'fcn_GPS_xyz2enu (base station)');
+% One point per row (3 x N is turned, with a warning). Done also when the
+% checks are off, since the answer depends on it
+pathXYZ = fcn_GPS_arrangePoints(pathXYZ, 'fcn_GPS_xyz2enu');
+referenceLLA = fcn_GPS_arrangePoints(referenceLLA, 'fcn_GPS_xyz2enu (base station)');
 
 if flag_check_inputs
-    fcn_GPS_checkInputsToFunctions(path_XYZ, 'path_ECEF')
-    fcn_GPS_checkColumnsXYZ(path_XYZ, 'fcn_GPS_xyz2enu')
-    fcn_GPS_checkInputsToFunctions(reference_LLA, 'point_LLA')
+    fcn_GPS_checkInputsToFunctions(pathXYZ, 'path_ECEF');
+    fcn_GPS_checkColumnsXYZ(pathXYZ, 'fcn_GPS_xyz2enu');
+    fcn_GPS_checkInputsToFunctions(referenceLLA, 'point_LLA');
 end
-
-%% Check for variable argument inputs (varargin)
 
 % Does user want to show the plots?
+flag_do_plots = 0; % Default is to NOT show plots
 if 3 == nargin
     figNum = varargin{1};
-    figure(figNum);
     flag_do_plots = 1;
-else
-    if flag_do_debug
-        fig = figure;
-        figNum = fig.Number;
-        flag_do_plots = 1;
-    end
+elseif flag_do_debug
+    figNum = []; % a new figure
+    flag_do_plots = 1;
 end
 
-%% Convert from ECEF to ENU coordinates
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   __  __       _       
-%  |  \/  |     (_)      
-%  | \  / | __ _ _ _ __  
-%  | |\/| |/ _` | | '_ \ 
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
-% 
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 % Defining constants
-factor_deg2rad = pi/180; % multiplying factor to convert degrees into radians
+factorDeg2rad = pi/180; % multiplying factor to convert degrees into radians
 
 % Transformation process begins here
 % Read input data into separate variables
-reference_latitude  = reference_LLA(1,1);
-reference_longitude = reference_LLA(1,2);
+referenceLatitude  = referenceLLA(1,1);
+referenceLongitude = referenceLLA(1,2);
 
 % Rotate the diffxyz vector (often short) about Z-axis followed by X-axis
 % to ENU frame
-slat = sin(factor_deg2rad*reference_latitude); % sine of latitude
-clat = cos(factor_deg2rad*reference_latitude); % cosine of latitude
+slat = sin(factorDeg2rad*referenceLatitude); % sine of latitude
+clat = cos(factorDeg2rad*referenceLatitude); % cosine of latitude
 
-slon = sin(factor_deg2rad*reference_longitude); % sine of longitude
-clon = cos(factor_deg2rad*reference_longitude); % cosine of longitude
+slon = sin(factorDeg2rad*referenceLongitude); % sine of longitude
+clon = cos(factorDeg2rad*referenceLongitude); % cosine of longitude
 
-rotation_matrix = eye(3);
-rotation_matrix(1,1) = -slon;
-rotation_matrix(1,2) = clon;
-rotation_matrix(2,1) = -slat * clon;
-rotation_matrix(2,2) = -slat * slon;
-rotation_matrix(2,3) = clat;
-rotation_matrix(3,1) = clat * clon;
-rotation_matrix(3,2) = clat * slon;
-rotation_matrix(3,3) = slat;
+rotationMatrix = eye(3);
+rotationMatrix(1,1) = -slon;
+rotationMatrix(1,2) = clon;
+rotationMatrix(2,1) = -slat * clon;
+rotationMatrix(2,2) = -slat * slon;
+rotationMatrix(2,3) = clat;
+rotationMatrix(3,1) = clat * clon;
+rotationMatrix(3,2) = clat * slon;
+rotationMatrix(3,3) = slat;
 
-reference_XYZ = fcn_GPS_lla2xyz(reference_LLA); % Transform reference_LLA into ECEF coordinates
-diffXYZ       = path_XYZ - reference_XYZ; % Shift the origin of ECEF to the reference
+referenceXYZ = fcn_GPS_lla2xyz(referenceLLA); % Transform referenceLLA into ECEF coordinates
+diffXYZ       = pathXYZ - referenceXYZ; % Shift the origin of ECEF to the reference
 
-path_ENU = [ sum(rotation_matrix(1,:).*diffXYZ, 2), ...
-             sum(rotation_matrix(2,:).*diffXYZ, 2), ...
-             sum(rotation_matrix(3,:).*diffXYZ, 2) ];
+pathENU = [ sum(rotationMatrix(1,:).*diffXYZ, 2), ...
+             sum(rotationMatrix(2,:).*diffXYZ, 2), ...
+             sum(rotationMatrix(3,:).*diffXYZ, 2) ];
 
-%% Any debugging?
+%% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _                 
-%  |  __ \     | |                
-%  | |  | | ___| |__  _   _  __ _ 
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
 %  | |  | |/ _ \ '_ \| | | |/ _` |
 %  | |__| |  __/ |_) | |_| | (_| |
 %  |_____/ \___|_.__/ \__,_|\__, |
 %                            __/ |
-%                           |___/ 
+%                           |___/
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
-    figure(figNum)
-    clf
-    tiledlayout(2,1)
-    
-    % Tile 1
-    nexttile
-    plot(path_XYZ(:,1), path_XYZ(:,2))
-    grid on
-    axis equal
-    title('Path in ECEF Coordinate System')
-    xlabel('X-direction (m)')
-    ylabel('Y-direction (m)')
-    
-    % Tile 2
-    nexttile
-    plot(path_ENU(:,1), path_ENU(:,2))
-    grid on
-    axis equal
-    title('Path in ENU Coordinate System')
-    xlabel('East (m)')
-    ylabel('North (m)')
+
+    % Every plotting call is given the figure or axes handle, so nothing
+    % can land in another figure
+    if isempty(figNum)
+        figHandle = figure;
+    else
+        figHandle = figure(figNum);
+    end
+    clf(figHandle);
+    tiles = tiledlayout(figHandle,2,1);
+
+    % Tile 1: Y against X
+    axesXYZ = nexttile(tiles,1);
+    plot(axesXYZ, pathXYZ(:,1), pathXYZ(:,2));
+    grid(axesXYZ,'on');
+    axis(axesXYZ,'equal');
+    title(axesXYZ,'Points in XYZ (earth-centered)');
+    xlabel(axesXYZ,'X (m)');
+    ylabel(axesXYZ,'Y (m)');
+
+    % Tile 2: North against East
+    axesENU = nexttile(tiles,2);
+    plot(axesENU, pathENU(:,1), pathENU(:,2));
+    grid(axesENU,'on');
+    axis(axesENU,'equal');
+    title(axesENU,'Points in ENU');
+    xlabel(axesENU,'East (m)');
+    ylabel(axesENU,'North (m)');
 end
 
 if flag_do_debug
-    fprintf(1,'ENDING function: %s, in file: %s\n\n', st(1).name, st(1).file);
+    fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
-end
+
+end % Ends main function

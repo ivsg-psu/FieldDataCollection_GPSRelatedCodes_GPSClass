@@ -1,38 +1,58 @@
-function path_ENU = fcn_GPS_lla2enu(path_LLA, reference_LLA, varargin)
-% fcn_GPS_lla2enu.m
-% transforms a path(s) in Geodetic coordinate system to ENU coordinate
-% system. This is written to test the GPS class.
+function pathENU = fcn_GPS_lla2enu(pathLLA, referenceLLA, varargin)
+% fcn_GPS_lla2enu
+% Converts points from
+% latitude, longitude and altitude (LLA, also called geodetic) to
+% east, north and up from a base station (ENU).
+% It does the same as the class GPS, in code of its own, so that each can
+% test the other.
 %
 % FORMAT:
-%   path_ENU = fcn_GPS_lla2enu(path_LLA, reference_LLA, figNum)
+%
+%       pathENU = fcn_GPS_lla2enu(pathLLA, referenceLLA, (figNum))
 %
 % INPUTS:
-%   path_LLA: a path(s) as Nx3 vector in Geodetic coordinate system
-%       Give N x 3, ONE POINT PER ROW. 3 x N works too, with the warning
-%       GPS:points:notNx3. EXACTLY THREE POINTS (3 x 3) are always read
-%       as one point per row: their size cannot show a mistake.
-%       Latitude and longitude in degrees, altitude in meters. An altitude
-%       outside -500 to 15000 m brings the warning
-%       GPS:points:outsideLimits. A latitude outside -90 to 90 or a
-%       longitude outside -180 to 180 degrees is an error (for 180 to 360,
-%       subtract 360).
-%   reference_LLA: a reference point as 1x3 vector in Geodetic coordinate
-%   system
-%   varargin: figure number for debugging or plotting
+%
+%      pathLLA: the points, an N x 3 matrix, ONE POINT PER ROW:
+%      [latitude longitude altitude], in degrees, degrees and meters.
+%      3 x N works too, with the warning GPS:points:notNx3. EXACTLY THREE
+%      POINTS (3 x 3) are always read as one point per row: their size
+%      cannot show a mistake.
+%      A latitude outside -90 to 90 or a longitude outside -180 to 180
+%      degrees is an error (for a longitude of 180 to 360, subtract 360).
+%      An altitude outside -500 to 15000 m brings the warning
+%      GPS:points:outsideLimits.
+%
+%      referenceLLA: the base station, where east, north and up are
+%      zero: [latitude longitude altitude], 1 x 3, in degrees, degrees and
+%      meters
+%
+%     (OPTIONAL INPUTS)
+%
+%      figNum: a figure number to plot the points into, before and after.
+%      Default is no plot.
 %
 % OUTPUTS:
-%   path_ENU: a path(s) as Nx3 vector in ENU coordinate system
+%
+%      pathENU: the converted points, N x 3, one point per row:
+%      [east north up], in meters
+%
+% DEPENDENCIES:
+%
+%      fcn_GPS_arrangePoints
+%      fcn_GPS_checkInputsToFunctions
+%      fcn_GPS_lla2xyz
+%      fcn_GPS_xyz2enu
 %
 % EXAMPLES:
-%   See the script: script_test_fcn_GPS_lla2enu.m for a full test suite.
 %
-% Dependencies:
-%       fcn_GPS_checkInputsToFunctions
-%       fcn_GPS_lla2xyz
-%       fcn_GPS_xyz2enu
+%       See the script:
+%       script_test_fcn_GPS_lla2enu for a full
+%       test suite.
 %
 % This function was written on 2021_01_14 by Satya Prasad
 % Questions or comments? szm888@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %   2021_01_14:
@@ -48,16 +68,18 @@ function path_ENU = fcn_GPS_lla2enu(path_LLA, reference_LLA, varargin)
 %   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
 % - Points are N x 3, one per row. 3 x N now works, with a warning; 3 x 3 is
 %   % always one point per row
+% - Layout of IVSG template v1.10: header, sections, and every plotting
+%   % call names its figure or axes. No change to inputs, outputs or results
+% - Names of variables in camelCase
 
 % TO-DO:
 % - (none)
 
-flag_do_debug = 0; % Flag to plot the results for debugging
-flag_do_plots = 0; % Flag to plot the final results
-flag_check_inputs = 1; % Flag to perform input checking
 
-% The two flags can be set for the whole library from outside (set by
-% script_demo_GPS)
+%% Debugging and Input checks
+
+flag_do_debug = 0; % Flag to plot the results for debugging
+flag_check_inputs = 1; % Flag to perform input checking
 MATLABFLAG_GPS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_GPS_FLAG_CHECK_INPUTS");
 MATLABFLAG_GPS_FLAG_DO_DEBUG = getenv("MATLABFLAG_GPS_FLAG_DO_DEBUG");
 if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO_DEBUG)
@@ -65,99 +87,104 @@ if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO
     flag_check_inputs = str2double(MATLABFLAG_GPS_FLAG_CHECK_INPUTS);
 end
 
-if flag_do_debug
+if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
-    fprintf(1,'Starting function: %s, in file: %s\n', st(1).name, st(1).file);
+    fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
-%% check input arguments
+%% check input arguments?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____                   _       
-%  |_   _|                 | |      
-%    | |  _ __  _ __  _   _| |_ ___ 
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
 %    | | | '_ \| '_ \| | | | __/ __|
 %   _| |_| | | | |_) | |_| | |_\__ \
 %  |_____|_| |_| .__/ \__,_|\__|___/
-%              | |                  
-%              |_| 
+%              | |
+%              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
     % Are there the right number of inputs?
-    if 2 > nargin || 3 < nargin
-        error('Incorrect number of input arguments')
-    end
+    narginchk(2,3);
 end
 
-% One point per row (3 x N is turned, with a warning)
-path_LLA = fcn_GPS_arrangePoints(path_LLA, 'fcn_GPS_lla2enu');
-reference_LLA = fcn_GPS_arrangePoints(reference_LLA, 'fcn_GPS_lla2enu (base station)');
+% One point per row (3 x N is turned, with a warning). Done also when the
+% checks are off, since the answer depends on it
+pathLLA = fcn_GPS_arrangePoints(pathLLA, 'fcn_GPS_lla2enu');
+referenceLLA = fcn_GPS_arrangePoints(referenceLLA, 'fcn_GPS_lla2enu (base station)');
 
 if flag_check_inputs
-    fcn_GPS_checkInputsToFunctions(path_LLA, 'path_LLA')
-    fcn_GPS_checkInputsToFunctions(reference_LLA, 'point_LLA')
+    fcn_GPS_checkInputsToFunctions(pathLLA, 'path_LLA');
+    fcn_GPS_checkInputsToFunctions(referenceLLA, 'point_LLA');
 end
-
-%% Check for variable argument inputs (varargin)
 
 % Does user want to show the plots?
+flag_do_plots = 0; % Default is to NOT show plots
 if 3 == nargin
     figNum = varargin{1};
-    figure(figNum);
     flag_do_plots = 1;
-else
-    if flag_do_debug
-        fig = figure;
-        figNum = fig.Number;
-        flag_do_plots = 1;
-    end
+elseif flag_do_debug
+    figNum = []; % a new figure
+    flag_do_plots = 1;
 end
 
-%% Convert from Geodetic to ENU coordinates
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   __  __       _       
-%  |  \/  |     (_)      
-%  | \  / | __ _ _ _ __  
-%  | |\/| |/ _` | | '_ \ 
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
-% 
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-path_XYZ = fcn_GPS_lla2xyz(path_LLA); % Geodetic to ECEF transformation
-path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA); % ECEF to ENU transformation
 
-%% Any debugging?
+pathXYZ = fcn_GPS_lla2xyz(pathLLA); % Geodetic to ECEF transformation
+pathENU = fcn_GPS_xyz2enu(pathXYZ, referenceLLA); % ECEF to ENU transformation
+
+%% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _                 
-%  |  __ \     | |                
-%  | |  | | ___| |__  _   _  __ _ 
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
 %  | |  | |/ _ \ '_ \| | | |/ _` |
 %  | |__| |  __/ |_) | |_| | (_| |
 %  |_____/ \___|_.__/ \__,_|\__, |
 %                            __/ |
-%                           |___/ 
+%                           |___/
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
-    figure(figNum)
-    clf
-    tiledlayout(2,1)
-    
-    % Tile 1
-    nexttile
-    geoplot(path_LLA(:,1), path_LLA(:,2))
-    geobasemap colorterrain
-    
-    % Tile 2
-    nexttile
-    plot(path_ENU(:,1), path_ENU(:,2))
-    grid on
-    axis equal
-    title('Path in ENU Coordinate System')
-    xlabel('East (m)')
-    ylabel('North (m)')
+
+    % Every plotting call is given the figure or axes handle, so nothing
+    % can land in another figure
+    if isempty(figNum)
+        figHandle = figure;
+    else
+        figHandle = figure(figNum);
+    end
+    clf(figHandle);
+    tiles = tiledlayout(figHandle,2,1);
+
+    % Tile 1: on a map
+    mapAxes = geoaxes(tiles);
+    mapAxes.Layout.Tile = 1;
+    geoplot(mapAxes, pathLLA(:,1), pathLLA(:,2));
+    geobasemap(mapAxes,'colorterrain');
+    title(mapAxes,'Points in LLA (latitude and longitude in degrees)');
+
+    % Tile 2: North against East
+    axesENU = nexttile(tiles,2);
+    plot(axesENU, pathENU(:,1), pathENU(:,2));
+    grid(axesENU,'on');
+    axis(axesENU,'equal');
+    title(axesENU,'Points in ENU');
+    xlabel(axesENU,'East (m)');
+    ylabel(axesENU,'North (m)');
 end
 
 if flag_do_debug
-    fprintf(1,'ENDING function: %s, in file: %s\n\n', st(1).name, st(1).file);
+    fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
-end
+
+end % Ends main function

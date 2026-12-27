@@ -33,6 +33,8 @@ function points = fcn_GPS_arrangePoints(points, callerName)
 %
 % This function was written on 2026_12_27 by S. Brennan (drafted with Claude)
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -44,6 +46,25 @@ function points = fcn_GPS_arrangePoints(points, callerName)
 % TO-DO:
 % - (none)
 
+
+% Declare the inputs. Both are required. There is no FigNum option: this
+% function draws nothing, and is itself a check
+arguments
+    points
+    callerName
+end
+
+%%%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%   __  __       _
+%%  |  \/  |     (_)
+%%  | \  / | __ _ _ _ __
+%%  | |\/| |/ _` | | '_ \
+%%  | |  | | (_| | | | | |
+%%  |_|  |_|\__,_|_|_| |_|
+%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 points = GPS.arrangePoints(points, callerName);
 
-end % Ends fcn_GPS_arrangePoints
+end % Ends main function

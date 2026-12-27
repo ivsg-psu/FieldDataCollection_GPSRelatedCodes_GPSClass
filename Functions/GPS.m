@@ -32,7 +32,7 @@ classdef GPS < handle
     % For satellites, switch that warning off with
     %   warning('off','GPS:points:outsideLimits')
     %
-    % CHANGELOG
+    % REVISION HISTORY:
     % 2023_04_14 - sbrennan@psu.edu
     % - added check for GPS conversions    
     % - disambiguated length for vectors to ensure row operations
@@ -59,6 +59,9 @@ classdef GPS < handle
     %   % * A longitude of 180 to 360 is now an error too. Warns when an
     %   %   altitude is outside -500 to 15000 m
     %   % * Warns when three XYZ points seem to be in columns
+    %
+    % TO-DO:
+    % - (none)
 
        
     % Class properties and variables
@@ -126,7 +129,7 @@ classdef GPS < handle
 
             % Disambiguation - added 2023_06_28
             % Check if matrix is in the correct orientation
-            if length(latitude(:,1))==1 && length(latitude(1,:))>1
+            if size(latitude,1)==1 && size(latitude,2)>1
                 warning('GPS:points:notNx3', ...
                     ['WGSLLA2ENU: latitude, longitude and altitude were given as rows (1 x N). ' ...
                     'They were turned. Please give columns (N x 1), one point per row.']);
@@ -244,9 +247,9 @@ classdef GPS < handle
 
             XYZ = GPS.arrangePoints(XYZ, 'WGSXYZ2LLA');
             GPS.checkColumnsXYZ(XYZ, 'WGSXYZ2LLA');
-            num_points = size(XYZ,1);
-            LLA = zeros(num_points,3);
-            for ith_row = 1:num_points
+            numPoints = size(XYZ,1);
+            LLA = zeros(numPoints,3);
+            for ith_row = 1:numPoints
                 LLA(ith_row,:) = GPS.convertXYZ2LLA(XYZ(ith_row,:));
             end
 
@@ -355,8 +358,8 @@ classdef GPS < handle
             % the columns are at that distance, and the rows are not. What it
             % misses: help fcn_GPS_checkColumnsXYZ
             if isequal(size(points),[3 3])
-                is_near_ground = @(distances) all(distances > 6356e3 & distances < 6394e3);
-                if is_near_ground(vecnorm(points,2,1)) && ~is_near_ground(vecnorm(points,2,2))
+                isNearGround = @(distances) all(distances > 6356e3 & distances < 6394e3);
+                if isNearGround(vecnorm(points,2,1)) && ~isNearGround(vecnorm(points,2,2))
                     warning('GPS:points:maybeColumns', ...
                         ['%s: the three XYZ points seem to be given one per column. They were read as one ' ...
                         'point per row, so the answer is wrong. Please give one point per row ' ...
@@ -368,14 +371,14 @@ classdef GPS < handle
         function tellOutputIsNx3(action)
             % Says, once per MATLAB session, that two methods changed the
             % layout of their output. 'reset' makes it say so again (tests)
-            persistent has_said
+            persistent hasSaid
             if nargin == 1 && strcmp(action,'reset')
-                has_said = [];
+                hasSaid = [];
                 return
             end
-            warning_state = warning('query','GPS:points:outputIsNx3');
-            if isempty(has_said) && strcmp(warning_state.state,'on')
-                has_said = true;
+            warningState = warning('query','GPS:points:outputIsNx3');
+            if isempty(hasSaid) && strcmp(warningState.state,'on')
+                hasSaid = true;
                 warning('GPS:points:outputIsNx3', ...
                     ['WGSXYZ2ENU and ENU2WGSXYZ now give N x 3, one point per row. Up to release ' ...
                     'GPSClass_v2023_06_29 they gave 3 x N. If your code turns the result, take that out. ' ...
@@ -491,7 +494,7 @@ classdef GPS < handle
             end
             
             if ((XYZ(1) == 0.0) && (XYZ(2) == 0.0) && (XYZ(3) == 0.0))
-                error('WGS XYZ located at the center of the earth')
+                error('GPS:WGSXYZ2LLA:atCenter', 'WGS XYZ located at the center of the earth')
             else
                 
                 % Make initial latitude and altitude guesses based on
@@ -509,11 +512,11 @@ classdef GPS < handle
                 %	is implemented as a 'while' instead of a 'do' to simplify
                 %	porting to MATLAB
 
-                num_rounds = 0;
+                numRounds = 0;
                 while ((abs(rhoerror) > 1e-6) || (abs(zerror) > 1e-6))
                     % From the ground to the moon it needs about 4 rounds
-                    num_rounds = num_rounds + 1;
-                    if num_rounds > 100
+                    numRounds = numRounds + 1;
+                    if numRounds > 100
                         error('GPS:WGSXYZ2LLA:didNotSettle', ...
                             'WGSXYZ2LLA did not settle on an answer for XYZ = (%g, %g, %g) meters', XYZ(1), XYZ(2), XYZ(3));
                     end

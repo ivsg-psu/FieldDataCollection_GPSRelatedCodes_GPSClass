@@ -1,5 +1,5 @@
 # Work queue: GPSClass   (updated 2026-12-27)
-Next IDs: Q013 · S001 · W017 · D013 · T002 · B006 · L002 · R001
+Next IDs: Q016 · S001 · W019 · D014 · T002 · B007 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,16 +16,34 @@ Next IDs: Q013 · S001 · W017 · D013 · T002 · B006 · L002 · R001
 - **DebugTools**: the IVSG library that holds the release check; the code itself does not need it.
 
 ## Priorities
-*As of: 2026-12-27 11:27*
+*As of: 2026-12-27 15:35*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
-No open cards: everything known is in the release GPSClass_v2026_12_27.
+### #1 The repo follows every rule of template v1.10, or Sean has agreed to the exception by name
+*Sean stopped the release until the template is followed. An audit of every file fixed what changes no input or output. What is left needs Sean's word.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** Apply Sean's answers to Q013 to Q015, then the release.
+- **Why:** Sean, 3:25 PM: "Release is blocked until all fixes are in, template is followed, and all items that can reasonably be fixed are fixed."
+- **How:** Each answer with its tests, then the release check on a fresh clone.
+- **Then:** Claude sends the Kit a new release request.
+- **Next by:** Sean
+- **Next:** Q013, Q014 and Q015, asked in the Kit's chat.
+- **Sean's part:** Light: three answers, 5 min; then one merge and one release
+- **Duration:** Claude 45 min, Sean 20 min
+- **Can start:** when Sean has answered
+- **Waits on:** Sean's answers to Q013, Q014 and Q015
+- **As of:** 2026-12-27 15:35
+- **W-items:**
+  - W018 (Claude, waiting): the last deviations are fixed or recorded as exceptions. Resumes when: Sean answers Q013, Q014 and Q015
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
-*Self-contained: files, items, options (recommended first), what each leads to.*
-- 
+*Self-contained: files, items, options (recommended first), what each leads to. Asked in the Kit's chat.*
+- **Q013** The two files with the old names, `fcn_compareCSConversion.m` and `fcn_setFigureFormat.m`, only warn and call the functions with the new names. Sean asked for them this morning (Q008). Should they go now? (A) Remove them: every function name follows the template, and old code that calls them stops with "undefined function". (B) Keep them for this release as a recorded exception.
+- **Q014** Seven functions of GPSClass take their inputs by position (`fcn_GPS_lla2enu(points, base, figNum)`), where the template has a Name=Value option `FigNum=` and a fast mode (`FigNum=-1`): the six conversions and `fcn_GPS_compareCSConversion`. (A) Make them take both forms: old calls go on working, and `FigNum=` works too. (B) Leave them as they are, as a recorded exception.
+- **Q015** Three things in GPSClass have no form in the template. May they be recorded as exceptions? `GPS.m` and `script_test_GPS.m` (a class, not a function: a new name would break every caller); five functions that draw nothing have no `FigNum` option (the four checks of the inputs) or get a figure handle in its place (`fcn_GPS_setFigureFormat`); the names of the class's properties (`reference_latitude` and two more) keep their underscores, since callers use them. (A) Yes, record all three. (B) No: Sean names what must change.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -44,6 +62,8 @@ No open cards: everything known is in the release GPSClass_v2026_12_27.
 
 
 ## Finished (newest first)
+- 2026-12-27 W017: every `.m` file compared with template v1.10, rule by rule. Fixed: headers, sections, version lines, error IDs, plotting calls with handles, camelCase names, and the full form of 13 test scripts. 22 sets of numbers are exactly the same as before.
+- 2026-12-27 B006: `fcn_GPS_xyz2lla` never finished for points very far away (5 of 5 tried were still running after 3 s). Cause: its loop had no limit, the same fault as B003 in the class. Fix: an error after 100 rounds. Guard: the BUG case in `Functions/script_test_fcn_GPS_xyz2lla.m`.
 - 2026-12-27 Release check on commit 79a128a, in a fresh clone from GitHub: 222 of 222 sections and the class test 23 of 23, no warnings (the run before: 211 and 21). `CLAUDE.md` brought up to date after it (Q012 A).
 - 2026-12-27 W016: Sean's answers to Q010, Q011 and the XYZ check (D012): every class method gives N x 3 (1 x 3 for one point), and two of them say so once per session; latitude and longitude out of range are errors everywhere; three XYZ points in columns bring a warning (`fcn_GPS_checkColumnsXYZ`).
 - 2026-12-27 W015: points are N x 3 in every class method and every `fcn_GPS_` conversion; 3 x N works with the warning `GPS:points:notNx3`; 3 x 3 is always one point per row; LLA outside the limits warns (`GPS:points:outsideLimits`). New: `fcn_GPS_arrangePoints`, `fcn_GPS_checkLimitsLLA`; the rule itself is in `Functions/GPS.m`. Tests for 1 to 4 points in both layouts and for each limit from both sides.

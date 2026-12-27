@@ -9,52 +9,192 @@
 %   2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 %       -- every case now checks its result with assert
 %       -- the cases that must give an error no longer stop the script
+% - Layout of IVSG template v1.10: section banners, figure numbers, titles
+
+% TO-DO:
+% - (none)
 
 %% Set up the workspace
 close all
 
-%% DEMO case 10001: basic call, the reference point itself
-path_XYZ = [1016990.6723, -4727731.8284, 4145310.3562]; % X, Y, Z (m)
-reference_LLA = [40.7934, -77.8600, 351.7392];          % latitude (deg), longitude (deg), altitude (m)
-path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA);
-fprintf(1, 'INPUT:  Point in ECEF coordinate system is ( %.4f, %.4f, %.4f ) \n', path_XYZ)
-fprintf(1, 'OUTPUT: Point in ENU coordinate system is ( %.4f, %.4f, %.4f ) \n', path_ENU)
-assert(max(abs(path_ENU)) < 1e-3)
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+%
+% Each DEMO case is written to be copied: the call is on its own line,
+% exactly as a person would type it, with a comment explaining each input.
+% Anything only the test needs is marked "For automatic testing only".
+% Checks that need captured output (evalc) or hidden setup go in the TEST
+% cases below, never here.
 
-%% DEMO case 10002: two points, with a plot
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: basic call, the reference point itself
+figNum = 10001;
+titleString = 'DEMO case: basic call, the reference point itself';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+pathXYZ = [1016990.6723, -4727731.8284, 4145310.3562]; % X, Y, Z (m)
+referenceLLA = [40.7934, -77.8600, 351.7392];          % latitude (deg), longitude (deg), altitude (m)
+% The call, exactly as you would type it:
+pathENU = fcn_GPS_xyz2enu(pathXYZ, referenceLLA);
+fprintf(1, 'INPUT:  Point in ECEF coordinate system is ( %.4f, %.4f, %.4f ) \n', pathXYZ)
+fprintf(1, 'OUTPUT: Point in ENU coordinate system is ( %.4f, %.4f, %.4f ) \n', pathENU)
+
+% For automatic testing only: check the results
+% Check variable types
+assert(isnumeric(pathENU));
+
+% Check variable sizes and values
+assert(max(abs(pathENU)) < 1e-3)
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% DEMO case: two points, with a plot
 figNum = 10002;
-path_XYZ = [1016990.6723, -4727731.8284, 4145310.3562;...
+titleString = 'DEMO case: two points, with a plot';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+pathXYZ = [1016990.6723, -4727731.8284, 4145310.3562;...
              977196.6307, -4756316.1339, 4122279.0630];
-reference_LLA = [40.7934, -77.8600, 351.7392];
-path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, figNum);
-assert(max(abs(path_ENU - [0 0 0; -44915.4256, -30226.1806, -226.4526]), [], 'all') < 1e-3)
-assert(~isempty(findall(groot, 'Type', 'figure', 'Number', figNum)))
+referenceLLA = [40.7934, -77.8600, 351.7392];
+% The call, exactly as you would type it:
+% (figNum is the figure to plot into; leave it out for no plot)
+pathENU = fcn_GPS_xyz2enu(pathXYZ, referenceLLA, figNum);
 
-%% DEMO case 10003: many points, with a plot
+% For automatic testing only: check the results
+% Check variable types
+assert(isnumeric(pathENU));
+
+% Check variable sizes and values
+assert(max(abs(pathENU - [0 0 0; -44915.4256, -30226.1806, -226.4526]), [], 'all') < 1e-3)
+
+% Make sure plot opened up
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% DEMO case: many points, with a plot
 figNum = 10003;
-path_XYZ = readmatrix('sample_path_XYZ_data.csv');
-reference_LLA = [40.7934, -77.8600, 351.7392];
-path_ENU = fcn_GPS_xyz2enu(path_XYZ, reference_LLA, figNum);
-assert(isequal(size(path_ENU), size(path_XYZ)))
-path_XYZ_back = fcn_GPS_enu2xyz(path_ENU, reference_LLA); % the way back must give the start
-assert(max(abs(path_XYZ_back - path_XYZ), [], 'all') < 1e-6) % meters
-assert(~isempty(findall(groot, 'Type', 'figure', 'Number', figNum)))
+titleString = 'DEMO case: many points, with a plot';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
 
-%% TEST case 20001: at latitude 0 and longitude 0, up is X, east is Y, north is Z
-earth_radius = 6378137; % WGS84, at the equator (m)
-path_ENU = fcn_GPS_xyz2enu([earth_radius+3, 1, 2; earth_radius, 0, 0; earth_radius-5, 40, -7], [0 0 0]);
-assert(max(abs(path_ENU - [1 2 3; 0 0 0; 40 -7 -5]), [], 'all') < 1e-6)
+pathXYZ = readmatrix('sample_path_XYZ_data.csv');
+referenceLLA = [40.7934, -77.8600, 351.7392];
+% The call, exactly as you would type it:
+% (figNum is the figure to plot into; leave it out for no plot)
+pathENU = fcn_GPS_xyz2enu(pathXYZ, referenceLLA, figNum);
 
-%% TEST case 20002: bad inputs give an error that says why
-reference_LLA = [40.7934, -77.8600, 351.7392];
-fcn_INTERNAL_checkError(@() fcn_GPS_xyz2enu([1016990.6723, -4727731.8284, NaN], reference_LLA), 'must be a path type'); % NaN
-fcn_INTERNAL_checkError(@() fcn_GPS_xyz2enu([1016990.6723, -4727731.8284, 'a'], reference_LLA), 'must be a path type'); % text
-fcn_INTERNAL_checkError(@() fcn_GPS_xyz2enu([1016990.6723, -4727731.8284], reference_LLA), 'must be a path type');      % two columns
+% For automatic testing only: check the results
+% Check variable types
+assert(isnumeric(pathENU));
+
+% Check variable sizes and values
+assert(isequal(size(pathENU), size(pathXYZ)))
+pathXYZBack = fcn_GPS_enu2xyz(pathENU, referenceLLA); % the way back must give the start
+assert(max(abs(pathXYZBack - pathXYZ), [], 'all') < 1e-6) % meters
+
+% Make sure plot opened up
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% Check assertions for basic operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: at latitude 0 and longitude 0, up is X, east is Y, north is Z
+figNum = 20001;
+titleString = 'TEST case: at latitude 0 and longitude 0, up is X, east is Y, north is Z';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+earthRadius = 6378137; % WGS84, at the equator (m)
+pathENU = fcn_GPS_xyz2enu([earthRadius+3, 1, 2; earthRadius, 0, 0; earthRadius-5, 40, -7], [0 0 0]);
+assert(max(abs(pathENU - [1 2 3; 0 0 0; 40 -7 -5]), [], 'all') < 1e-6)
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: bad inputs give an error that says why
+figNum = 20002;
+titleString = 'TEST case: bad inputs give an error that says why';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+referenceLLA = [40.7934, -77.8600, 351.7392];
+fcn_INTERNAL_checkError(@() fcn_GPS_xyz2enu([1016990.6723, -4727731.8284, NaN], referenceLLA), 'must be a path type'); % NaN
+fcn_INTERNAL_checkError(@() fcn_GPS_xyz2enu([1016990.6723, -4727731.8284, 'a'], referenceLLA), 'must be a path type'); % text
+fcn_INTERNAL_checkError(@() fcn_GPS_xyz2enu([1016990.6723, -4727731.8284], referenceLLA), 'must be a path type');      % two columns
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
 % (none: there is no fast mode here)
 
 %% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+% close all;
+
+%% BUG
 % (none yet)
 
 %% Fail conditions
@@ -63,14 +203,24 @@ if 1==0
 end
 
 %% Functions follow
-function fcn_INTERNAL_checkError(function_to_call, expected_words)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+function fcn_INTERNAL_checkError(functionToCall, expectedWords)
 % Passes only if the call gives an error whose message has the expected words
 message = '';
 try
-    function_to_call();
+    functionToCall();
 catch ME
     message = ME.message;
 end
-assert(contains(message, expected_words), 'Expected an error with "%s", got "%s"', expected_words, message);
+assert(contains(message, expectedWords), 'Expected an error with "%s", got "%s"', expectedWords, message);
 end % Ends fcn_INTERNAL_checkError
-

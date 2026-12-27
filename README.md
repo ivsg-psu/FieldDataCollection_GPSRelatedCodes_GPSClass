@@ -422,7 +422,7 @@ Corrects the GPS class for exactly three points, for several points at once and 
   * now: `LLA = gps_object.ENU2WGSLLA(ENU');`
 * **Longitudes of 180 to 360 degrees are an error in the class too.** Subtract 360: write -77.84 in place of 282.16.
 * **New warnings:** code that gives points one per column, an altitude outside -500 to 15000 meters, or three XYZ points in columns now prints a warning. Each has a name, so you can switch it off: `GPS:points:notNx3`, `GPS:points:outsideLimits`, `GPS:points:maybeColumns` and `GPS:points:outputIsNx3`.
-* **An error where a call used to hang:** `WGSXYZ2LLA` and `ENU2WGSLLA` used to run forever for some points. Up to the distance of the moon they now give the answer. For points very much farther away they may stop with the error `GPS:WGSXYZ2LLA:didNotSettle`, so code that converts such points must be ready for it.
+* **An error where a call used to hang:** `WGSXYZ2LLA` and `ENU2WGSLLA` used to run forever for some points. Up to the distance of the moon they now give the answer. For points very much farther away they may stop with the error `GPS:WGSXYZ2LLA:didNotSettle`, and `fcn_GPS_xyz2lla` with `GPS:xyz2lla:didNotSettle`, so code that converts such points must be ready for it.
 * **Main script:** `script_test_GPSclass` is now `script_demo_GPS`. The comparison script in the root folder is now the demo `script_demo_GPS_compareMethods`.
 * **Two functions have new names:** `fcn_GPS_compareCSConversion` (was `fcn_compareCSConversion`) and `fcn_GPS_setFigureFormat` (was `fcn_setFigureFormat`). The old names still work, with a warning that says what to write instead.
 * **Sample paths:** the three `sample_path_..._data.csv` files are now in the Data folder.

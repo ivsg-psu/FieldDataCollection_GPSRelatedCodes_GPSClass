@@ -63,10 +63,14 @@ Affects: W014, style_exceptions.md.
 "The bug it found with 3 points is a real one, and Sean has hit it before. A big issue is that there is mixed formatting of inputs, for example allowing 3xN versus Nx3. Sean (and MATLAB defaults) prefer Nx3 formatting. Sean's suggestion is to enforce this, consistently, throughout GPS and throw warnings, but not errors, to anyone still using 3xN. The real problem arises in situations where N=3, causing the 3-point problem found here. The best and probably only way to avoid this is to disambiguate this with clear consistency and documentation in the headers. Another check would be to look for out-of-bounds data entries such as LLA data where lat or lon is outside the (-180 to 180 deg) long range, and (-90 to 90deg) range for lat, and (-500 to 15000meters) range for altitude."
 Affects: W015, every method and function that takes points; confirms D006.
 
-## D012 · 2026-12-27, about 11:02 ET · Sean Brennan, by click in the Kit's chat, passed on by the Kit
+## D012 · 2026-12-27, between 11:01 and about 11:20 ET · Sean Brennan, by click in the Kit's chat, passed on by the Kit
 1. `WGSXYZ2ENU` and `ENU2WGSXYZ` give N x 3 from this release on: "A, but as mentioned, let's add a warning. And as well, let us put an item into RepoCensus to find all repos that would be callers to fix this where we can." (The Kit's A was "Nx3 now".) The Kit reads "a warning" as: once per MATLAB session, with its own identifier. One point is 1 x 3 from every method: the Kit's reading of "consistently, throughout GPS".
 2. Latitude outside -90 to 90 or longitude outside -180 to 180 degrees is always an error, in the class too. Altitude outside -500 to 15000 m is a warning.
 3. Yes to a warning for three XYZ points that seem to be in columns.
 ← Q011 B, Q010 (neither option)
 Affects: W016. Supersedes D005 for the output layout of the four class methods.
 Later the same day, by click in this repo's chat (read at 15:15): "Yes, update it" (`CLAUDE.md`, the facts about points).  ← Q012 A
+
+## D013 · 2026-12-27 15:25 ET · Sean Brennan, in the Kit's chat, passed on by the Kit
+"Release is blocked until all fixes are in, template is followed, and all items that can reasonably be fixed are fixed. Incorrect naming convention on functions is clearly a fixable item."
+Affects: W017, W018, the release GPSClass_v2026_12_27 (its request of 3:16 PM is withdrawn).

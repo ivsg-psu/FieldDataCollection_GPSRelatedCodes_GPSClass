@@ -15,18 +15,21 @@ classdef GPS < handle
     %     a warning. So always give one point per row.
     %   * WGSLLA2ENU takes latitude, longitude and altitude as three lists:
     %     give three columns
+    %   * For three XYZ points near the ground, the class can mostly see
+    %     that they are in columns, and warns (GPS:points:maybeColumns; its
+    %     limits: help fcn_GPS_checkColumnsXYZ). For ENU it cannot.
     %
-    % WHAT YOU GET: ENU2WGSLLA and WGSLLA2ENU give N x 3. BUT WGSXYZ2ENU and
-    % ENU2WGSXYZ GIVE 3 x N, one point per column: turn their output before
-    % you pass it on, for example
-    %   ENU = gps_object.WGSXYZ2ENU(XYZ)';
+    % WHAT YOU GET: every method gives N x 3, one point per row, and 1 x 3 for
+    % one point. Up to release GPSClass_v2023_06_29, WGSXYZ2ENU and
+    % ENU2WGSXYZ gave 3 x N, and WGSLLA2XYZ and WGSXYZ2LLA gave 3 x 1. So
+    % code written for them must no longer turn the result. The first two
+    % say so once per MATLAB session (GPS:points:outputIsNx3).
     %
-    % LIMITS: LLA input outside these limits brings the warning
-    % GPS:points:outsideLimits, and is still converted:
-    %   latitude -90 to 90, longitude -180 to 180 (degrees),
-    %   altitude -500 to 15000 (meters)
-    % A latitude outside -90 to 90, or a longitude outside -180 to 360, is
-    % an error. For satellites, switch the altitude warning off with
+    % LIMITS for LLA input: a latitude outside -90 to 90 or a longitude
+    % outside -180 to 180 degrees stops with an error (for a longitude of
+    % 180 to 360, subtract 360). An altitude outside -500 to 15000 meters
+    % brings the warning GPS:points:outsideLimits, and is still converted.
+    % For satellites, switch that warning off with
     %   warning('off','GPS:points:outsideLimits')
     %
     % CHANGELOG
@@ -47,11 +50,15 @@ classdef GPS < handle
     %   %   heights (altitude was missing from one derivative)
     %   % * Gives an error, not an endless loop, if it finds no answer
     %   % * Fixed bug where several points gave one wrong answer: it now
-    %   %   takes N x 3 and gives N x 3 (one point still gives 3 x 1)
+    %   %   takes N x 3 and gives N x 3
     % - In all methods
     %   % * Points are N x 3, one per row. 3 x N works in every method, with
     %   %   a warning; 3 x 3 is always one point per row
-    %   % * Warns when LLA input is outside the limits
+    %   % * Every method gives N x 3. WGSXYZ2ENU and ENU2WGSXYZ gave 3 x N,
+    %   %   WGSLLA2XYZ and WGSXYZ2LLA gave 3 x 1
+    %   % * A longitude of 180 to 360 is now an error too. Warns when an
+    %   %   altitude is outside -500 to 15000 m
+    %   % * Warns when three XYZ points seem to be in columns
 
        
     % Class properties and variables
@@ -151,11 +158,10 @@ classdef GPS < handle
             % the limits (see "help GPS") brings a warning. For several
             % points, use fcn_GPS_lla2xyz.
             %
-            % XYZ: 3 x 1, a COLUMN. The other methods take one point per
-            % row: turn it before you pass it on (XYZ').
+            % XYZ: 1 x 3, one row (3 x 1 up to GPSClass_v2023_06_29)
 
             GPS.checkLimitsLLA([latitude, longitude, altitude], 'WGSLLA2XYZ');
-            XYZ = GPS.convertLLA2XYZ(latitude, longitude, altitude);
+            XYZ = GPS.convertLLA2XYZ(latitude, longitude, altitude)';
 
         end
 
@@ -171,8 +177,9 @@ classdef GPS < handle
             % warning. EXACTLY THREE POINTS (3 x 3) are always read as one
             % point per row.
             %
-            % ENU: 3 x N, ONE POINT PER COLUMN, unlike the input. Turn it
-            % before you pass it on: ENU = gps_object.WGSXYZ2ENU(XYZ)';
+            % ENU: N x 3, one point per row. Up to GPSClass_v2023_06_29 it was
+            % 3 x N: code that turns the result must stop doing so. This is
+            % said once per MATLAB session (GPS:points:outputIsNx3).
 
             if nargin == 2
 
@@ -184,7 +191,9 @@ classdef GPS < handle
             end
 
             XYZ = GPS.arrangePoints(XYZ, 'WGSXYZ2ENU');
-            ENU = GPS.convertXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude);
+            GPS.checkColumnsXYZ(XYZ, 'WGSXYZ2ENU');
+            ENU = GPS.convertXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude)';
+            GPS.tellOutputIsNx3;
 
         end
 
@@ -200,8 +209,9 @@ classdef GPS < handle
             % warning. EXACTLY THREE POINTS (3 x 3) are always read as one
             % point per row.
             %
-            % XYZ: 3 x N, ONE POINT PER COLUMN, unlike the input. Turn it
-            % before you pass it on: XYZ = gps_object.ENU2WGSXYZ(ENU)';
+            % XYZ: N x 3, one point per row. Up to GPSClass_v2023_06_29 it was
+            % 3 x N: code that turns the result must stop doing so. This is
+            % said once per MATLAB session (GPS:points:outputIsNx3).
 
             if nargin == 2
 
@@ -213,7 +223,8 @@ classdef GPS < handle
             end
 
             ENU = GPS.arrangePoints(ENU, 'ENU2WGSXYZ');
-            XYZ = GPS.convertENU2XYZ(ENU, reference_latitude, reference_longitude, reference_altitude);
+            XYZ = GPS.convertENU2XYZ(ENU, reference_latitude, reference_longitude, reference_altitude)';
+            GPS.tellOutputIsNx3;
 
         end
 
@@ -228,17 +239,15 @@ classdef GPS < handle
             % warning. EXACTLY THREE POINTS (3 x 3) are always read as one
             % point per row.
             %
-            % LLA: N x 3, one point per row. But for ONE point: 3 x 1, a
-            % column, as in earlier releases.
+            % LLA: N x 3, one point per row (for one point, 3 x 1 up to
+            % GPSClass_v2023_06_29)
 
             XYZ = GPS.arrangePoints(XYZ, 'WGSXYZ2LLA');
+            GPS.checkColumnsXYZ(XYZ, 'WGSXYZ2LLA');
             num_points = size(XYZ,1);
             LLA = zeros(num_points,3);
             for ith_row = 1:num_points
                 LLA(ith_row,:) = GPS.convertXYZ2LLA(XYZ(ith_row,:));
-            end
-            if 1 == num_points
-                LLA = LLA';
             end
 
         end
@@ -258,8 +267,6 @@ classdef GPS < handle
             % point per row. If your points are in columns, turn them
             % yourself, which is right for any number of points:
             %   LLA = gps_object.ENU2WGSLLA(ENU')
-            % This is needed for the output of WGSXYZ2ENU, which has one
-            % point per column.
             %
             % LLA: N x 3, one point per row
 
@@ -309,8 +316,10 @@ classdef GPS < handle
         end
 
         function checkLimitsLLA(points, callerName)
-            % Warns, once, if any row of [latitude longitude altitude] is
-            % outside the limits
+            % Stops with an error if any row of [latitude longitude altitude]
+            % has a latitude outside -90 to 90 or a longitude outside -180 to
+            % 180 degrees. Warns, once, if any altitude is outside -500 to
+            % 15000 meters
             outside = {};
             if any(points(:,1) < -90 | points(:,1) > 90)
                 outside{end+1} = 'latitude outside -90 to 90 degrees';
@@ -318,21 +327,65 @@ classdef GPS < handle
             if any(points(:,2) < -180 | points(:,2) > 180)
                 outside{end+1} = 'longitude outside -180 to 180 degrees';
             end
-            if any(points(:,3) < -500 | points(:,3) > 15000)
-                outside{end+1} = 'altitude outside -500 to 15000 meters';
-            end
             if ~isempty(outside)
-                hint = '';
-                if isequal(size(points),[3 3])
-                    hint = [' With exactly three points, this can mean that they were given in columns: ' ...
-                        'give one point per row, [latitude longitude altitude].'];
-                end
-                warning('GPS:points:outsideLimits', '%s: %s.%s', callerName, strjoin(outside,'; '), hint);
+                error('GPS:points:outOfRange', '%s: the input is out of range: %s.%s', ...
+                    callerName, strjoin(outside,'; '), GPS.hintLLA(points));
+            end
+            if any(points(:,3) < -500 | points(:,3) > 15000)
+                warning('GPS:points:outsideLimits', '%s: altitude outside -500 to 15000 meters.%s', ...
+                    callerName, GPS.hintLLA(points));
             end
         end
-
+        
+        function hint = hintLLA(points)
+            % What may be wrong with LLA points that are out of range
+            hint = '';
+            if isequal(size(points),[3 3])
+                hint = [hint ' With exactly three points, this can mean that they were given in columns: ' ...
+                    'give one point per row, [latitude longitude altitude].'];
+            end
+            if any(points(:,2) > 180 & points(:,2) <= 360)
+                hint = [hint ' For a longitude of 180 to 360 degrees, subtract 360.'];
+            end
+        end
+        
+        function checkColumnsXYZ(points, callerName)
+            % Warns if a 3 x 3 input holds three XYZ points in columns. Near
+            % the ground, a point is 6356 to 6394 km from the Earth's center:
+            % the columns are at that distance, and the rows are not. What it
+            % misses: help fcn_GPS_checkColumnsXYZ
+            if isequal(size(points),[3 3])
+                is_near_ground = @(distances) all(distances > 6356e3 & distances < 6394e3);
+                if is_near_ground(vecnorm(points,2,1)) && ~is_near_ground(vecnorm(points,2,2))
+                    warning('GPS:points:maybeColumns', ...
+                        ['%s: the three XYZ points seem to be given one per column. They were read as one ' ...
+                        'point per row, so the answer is wrong. Please give one point per row ' ...
+                        '(write points'' in place of points).'], callerName);
+                end
+            end
+        end
+        
+        function tellOutputIsNx3(action)
+            % Says, once per MATLAB session, that two methods changed the
+            % layout of their output. 'reset' makes it say so again (tests)
+            persistent has_said
+            if nargin == 1 && strcmp(action,'reset')
+                has_said = [];
+                return
+            end
+            warning_state = warning('query','GPS:points:outputIsNx3');
+            if isempty(has_said) && strcmp(warning_state.state,'on')
+                has_said = true;
+                warning('GPS:points:outputIsNx3', ...
+                    ['WGSXYZ2ENU and ENU2WGSXYZ now give N x 3, one point per row. Up to release ' ...
+                    'GPSClass_v2023_06_29 they gave 3 x N. If your code turns the result, take that out. ' ...
+                    'This is said once per MATLAB session. To switch it off: ' ...
+                    'warning(''off'',''GPS:points:outputIsNx3'')']);
+            end
+        end
+        
     end
-
+    
     % The conversions themselves, without checks of layout and limits
     methods (Static, Access = private)
 
@@ -351,8 +404,8 @@ classdef GPS < handle
                     (r_n + altitude) * clat * sin(deg2rad(longitude));
                     (r_n * (1 - GPS.NAV_E2) + altitude) * slat ];
 
-            if ((latitude < -90.0) || (latitude > 90.0) || (longitude < -180.0) || (longitude > 360.0))
-                error('WGS lat or WGS lon out of range');
+            if ((latitude < -90.0) || (latitude > 90.0) || (longitude < -180.0) || (longitude > 180.0))
+                GPS.checkLimitsLLA([latitude, longitude, altitude], 'GPS'); % stops with the error
             end
             
         end

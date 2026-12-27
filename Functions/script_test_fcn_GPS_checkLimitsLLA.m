@@ -21,32 +21,41 @@ fcn_GPS_checkLimitsLLA(pointsLLA, 'your function'); % the name is for the warnin
 [~,warningID] = lastwarn;
 assert(strcmp(warningID,'GPS:points:outsideLimits'))
 
-%% TEST case 20001: each limit from both sides
-% latitude, longitude, altitude, and whether it must warn
-cases = {
-     90       0      0    false;   90.001    0       0    true;
-    -90       0      0    false;  -90.001    0       0    true;
-      0     180      0    false;    0      180.001   0    true;
-      0    -180      0    false;    0     -180.001   0    true;
-      0       0  15000    false;    0        0   15000.1  true;
-      0       0   -500    false;    0        0    -500.1  true};
-for ithCase = 1:size(cases,1)
+%% TEST case 20001: altitude, a warning, from both sides of each limit
+for altitudeAndWarns = [15000 15000.1 -500 -500.1; 0 1 0 1]
     lastwarn('','');
-    fcn_GPS_checkLimitsLLA([cases{ithCase,1:3}], 'test');
+    fcn_GPS_checkLimitsLLA([40 -77 altitudeAndWarns(1)], 'test');
     [~,warningID] = lastwarn;
-    assert(strcmp(warningID,'GPS:points:outsideLimits') == cases{ithCase,4}, 'Case %d', ithCase)
+    assert(strcmp(warningID,'GPS:points:outsideLimits') == altitudeAndWarns(2), 'Altitude %g', altitudeAndWarns(1))
 end
 
-%% TEST case 20002: the warning says which value, and, for 3 x 3, that the points may be in columns
-lastwarn('','');
-fcn_GPS_checkLimitsLLA([40 -77 350; 40 -77 16000], 'test');
-warningText = lastwarn;
-assert(contains(warningText,'altitude') && ~contains(warningText,'latitude') && ~contains(warningText,'columns'))
+%% TEST case 20002: latitude and longitude, an error, from both sides of each limit
+for good = {[90 0 0],[-90 0 0],[0 180 0],[0 -180 0]}
+    lastwarn('','');
+    fcn_GPS_checkLimitsLLA(good{1}, 'test');
+    [~,warningID] = lastwarn;
+    assert(isempty(warningID))
+end
+for bad = {[90.001 0 0],[-90.001 0 0],[0 180.001 0],[0 -180.001 0]}
+    [message, errorID] = fcn_INTERNAL_errorOf(@() fcn_GPS_checkLimitsLLA(bad{1}, 'test'));
+    assert(strcmp(errorID,'GPS:points:outOfRange'))
+    assert(contains(message,'out of range'))
+end
+
+%% TEST case 20003: the messages say what to do
+message = fcn_INTERNAL_errorOf(@() fcn_GPS_checkLimitsLLA([40 282.16 350], 'test'));
+assert(contains(message,'subtract 360') && ~contains(message,'columns'))
+message = fcn_INTERNAL_errorOf(@() fcn_GPS_checkLimitsLLA([40 361 350], 'test'));
+assert(~contains(message,'subtract 360')) % not a longitude of 180 to 360
+message = fcn_INTERNAL_errorOf(@() fcn_GPS_checkLimitsLLA([100 0 0], 'test'));
+assert(contains(message,'latitude') && ~contains(message,'subtract 360'))
+message = fcn_INTERNAL_errorOf(@() fcn_GPS_checkLimitsLLA([40.80 40.81 40.82; -77.85 -77.86 -77.87; 350 360 370], 'test'));
+assert(contains(message,'columns'))
 lastwarn('','');
 fcn_GPS_checkLimitsLLA([40 -77 350; 40 -77 16000; 40 -77 350], 'test');
 assert(contains(lastwarn,'columns'))
 
-%% TEST case 20003: the conversions warn once, and their answer stays right
+%% TEST case 20004: the conversions warn once, and their answer stays right
 referenceLLA = [40 -77 300];
 highPoint    = [40 -77 20000e3]; % the height of a GPS satellite (m)
 for convert = {@(points) fcn_GPS_lla2xyz(points), @(points) fcn_GPS_lla2enu(points, referenceLLA)}
@@ -65,15 +74,14 @@ backLLA = fcn_GPS_xyz2lla(fcn_GPS_enu2xyz([0 0 20000e3-300], referenceLLA));
 assert(isempty(warningID))
 assert(abs(backLLA(3) - 20000e3) < 1e-5)
 
-%% TEST case 20004: three LLA points in columns stop with an error that says so
+%% TEST case 20005: the conversions give the same help in their errors
 threeLLA = [40.80 -77.85 350; 40.81 -77.86 360; 40.82 -77.87 370];
-message = '';
-try
-    fcn_GPS_lla2xyz(threeLLA');
-catch ME
-    message = ME.message;
-end
+message = fcn_INTERNAL_errorOf(@() fcn_GPS_lla2xyz(threeLLA'));
 assert(contains(message,'out of range') && contains(message,'columns'))
+message = fcn_INTERNAL_errorOf(@() fcn_GPS_lla2enu([40 282.16 350], [40 -77 300]));
+assert(contains(message,'out of range') && contains(message,'subtract 360'))
+message = fcn_INTERNAL_errorOf(@() fcn_GPS_enu2lla([1 2 3], [40 282.16 350]));
+assert(contains(message,'out of range') && contains(message,'subtract 360'))
 
 %% Fast Mode Tests
 % (none: there is no fast mode here)
@@ -83,5 +91,18 @@ assert(contains(message,'out of range') && contains(message,'columns'))
 
 %% Fail conditions
 if 1==0
-    % (none here: this function gives warnings, never errors)
+    % (none here: wrong inputs are tested above, in TEST cases)
 end
+
+%% Functions follow
+function [message, errorID] = fcn_INTERNAL_errorOf(functionToCall)
+% The message and the ID of the error a call gives, '' if it gives none
+message = '';
+errorID = '';
+try
+    functionToCall();
+catch ME
+    message = ME.message;
+    errorID = ME.identifier;
+end
+end % Ends fcn_INTERNAL_errorOf

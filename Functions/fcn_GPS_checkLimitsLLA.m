@@ -1,11 +1,11 @@
 function fcn_GPS_checkLimitsLLA(points, callerName)
 % fcn_GPS_checkLimitsLLA
-% Warns if any point is outside these limits:
-%       latitude   -90 to    90 degrees
-%       longitude -180 to   180 degrees
-%       altitude  -500 to 15000 meters
-% It gives one warning for all points, and never an error. For exactly three
-% points, the warning adds that they may have been given in columns.
+% Checks latitude, longitude and altitude:
+%       latitude   -90 to    90 degrees: outside is an ERROR
+%       longitude -180 to   180 degrees: outside is an ERROR
+%       altitude  -500 to 15000 meters:  outside is a warning
+% The message says what may be wrong: for a longitude of 180 to 360,
+% subtract 360; exactly three points may have been given in columns.
 %
 % FORMAT:
 %
@@ -22,7 +22,8 @@ function fcn_GPS_checkLimitsLLA(points, callerName)
 %
 %      (none)
 %
-% The warning is GPS:points:outsideLimits. To switch it off, for example for
+% The error is GPS:points:outOfRange. The warning is
+% GPS:points:outsideLimits, once for all points. To switch it off, for example for
 % satellites:
 %       warning('off','GPS:points:outsideLimits')
 %

@@ -1,5 +1,5 @@
 # Work queue: GPSClass   (updated 2026-12-27)
-Next IDs: Q013 · S001 · W017 · D012 · T002 · B006 · L002 · R001
+Next IDs: Q013 · S001 · W017 · D013 · T002 · B006 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,33 +16,16 @@ Next IDs: Q013 · S001 · W017 · D012 · T002 · B006 · L002 · R001
 - **DebugTools**: the IVSG library that holds the release check; the code itself does not need it.
 
 ## Priorities
-*As of: 2026-12-27 11:04*
+*As of: 2026-12-27 11:27*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 People who install the class get right answers, and one clear way to give points
-*Points are N x 3 everywhere now, with warnings for 3 x N and for LLA outside the limits. Two choices of Sean's are left; they decide the last changes before the release.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Apply Sean's answers to Q010 and Q011, then one merge and one release.
-- **Why:** The released class, GPSClass_v2023_06_29, gives wrong answers for exactly three points and can hang at satellite heights.
-- **How:** The defaults are built and tested; another answer is a small change with its tests.
-- **Then:** Claude sends the Kit the release request; Sean merges and makes the release GPSClass_v2026_12_27.
-- **Next by:** Sean
-- **Next:** Q010 and Q011, asked in the Kit's chat.
-- **Sean's part:** Light: two answers, then one merge and one release, 15 min
-- **Duration:** Claude 20 min, Sean 15 min
-- **Can start:** when Sean has answered
-- **Waits on:** Sean's answers to Q010 and Q011
-- **As of:** 2026-12-27 11:04
-- **W-items:**
-  - W016 (Claude, waiting): the errors for impossible positions, and the layout of what two methods give, are as Sean wants. Resumes when: Sean answers Q010 and Q011
+No open cards: everything known is in the release GPSClass_v2026_12_27.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
-*Self-contained: files, items, options (recommended first), what each leads to. Asked in the Kit's chat.*
-- **Q010** Some GPSClass code stops with an error for impossible positions: the `fcn_GPS_` functions outside latitude +/-90 or longitude +/-180 degrees, the class outside latitude +/-90 or longitude -180 to 360. (A) Keep these errors, and warn where nothing was said before (built so). (B) Turn them all into warnings: a latitude of 120 degrees then gives a number.
-- **Q011** Two class methods give points one per column (3 x N): `WGSXYZ2ENU` and `ENU2WGSXYZ`. Passed on as they are, exactly three points are then read wrongly. (A) Keep that in this release, said in the headers and the README (built so), and change it once RepoCensus has said who uses them. (B) Give N x 3 now: callers that turn the result themselves get wrong answers, without an error, when they have three points.
+*Self-contained: files, items, options (recommended first), what each leads to.*
+- 
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -61,6 +44,7 @@ Next IDs: Q013 · S001 · W017 · D012 · T002 · B006 · L002 · R001
 
 
 ## Finished (newest first)
+- 2026-12-27 W016: Sean's answers to Q010, Q011 and the XYZ check (D012): every class method gives N x 3 (1 x 3 for one point), and two of them say so once per session; latitude and longitude out of range are errors everywhere; three XYZ points in columns bring a warning (`fcn_GPS_checkColumnsXYZ`).
 - 2026-12-27 W015: points are N x 3 in every class method and every `fcn_GPS_` conversion; 3 x N works with the warning `GPS:points:notNx3`; 3 x 3 is always one point per row; LLA outside the limits warns (`GPS:points:outsideLimits`). New: `fcn_GPS_arrangePoints`, `fcn_GPS_checkLimitsLLA`; the rule itself is in `Functions/GPS.m`. Tests for 1 to 4 points in both layouts and for each limit from both sides.
 - 2026-12-27 B005: `WGSXYZ2LLA` gave one wrong answer for several points, and `WGSXYZ2ENU` a wrong 3 x 3 table for one point as a column, both without an error. Found by reading, then by TEST case 20008 of `Functions/script_test_GPS.m`, which failed first. Fixed with W015.
 - 2026-12-27 T001: the three demos, passed. Sean, 10:49 AM, in the Kit's chat, passed on by the Kit: "The demos have been reviewed for GPS - they look great, and are very clear both conceptually and in presentation."

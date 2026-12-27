@@ -10,7 +10,9 @@ function path_LLA = fcn_GPS_xyz2lla(path_XYZ, varargin)
 %   path_XYZ: a path(s) as Nx3 vector in ECEF coordinate system
 %       Give N x 3, ONE POINT PER ROW. 3 x N works too, with the warning
 %       GPS:points:notNx3. EXACTLY THREE POINTS (3 x 3) are always read
-%       as one point per row: their size cannot show a mistake.
+%       as one point per row: their size cannot show a mistake. Near the
+%       ground, the warning GPS:points:maybeColumns can mostly tell (its
+%       limits: help fcn_GPS_checkColumnsXYZ).
 %
 % OUTPUTS:
 %   path_LLA: a path(s) as Nx3 vector in Geodetic coordinate system
@@ -40,6 +42,7 @@ function path_LLA = fcn_GPS_xyz2lla(path_XYZ, varargin)
 %   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
 % - Points are N x 3, one per row. 3 x N now works, with a warning; 3 x 3 is
 %   % always one point per row
+% - Warns when three XYZ points seem to be in columns
 
 % TO-DO:
 % - (none)
@@ -86,6 +89,7 @@ path_XYZ = fcn_GPS_arrangePoints(path_XYZ, 'fcn_GPS_xyz2lla');
 
 if flag_check_inputs
     fcn_GPS_checkInputsToFunctions(path_XYZ, 'path_ECEF')
+    fcn_GPS_checkColumnsXYZ(path_XYZ, 'fcn_GPS_xyz2lla')
 end
 
 %% Check for variable argument inputs (varargin)

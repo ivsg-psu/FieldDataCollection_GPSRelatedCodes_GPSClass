@@ -14,7 +14,8 @@ function path_XYZ = fcn_GPS_lla2xyz(path_LLA, varargin)
 %       Latitude and longitude in degrees, altitude in meters. An altitude
 %       outside -500 to 15000 m brings the warning
 %       GPS:points:outsideLimits. A latitude outside -90 to 90 or a
-%       longitude outside -180 to 180 degrees is an error.
+%       longitude outside -180 to 180 degrees is an error (for 180 to 360,
+%       subtract 360).
 %   varargin: figure number for debugging or plotting
 %
 % OUTPUTS:
@@ -43,7 +44,7 @@ function path_XYZ = fcn_GPS_lla2xyz(path_LLA, varargin)
 %   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
 % - Points are N x 3, one per row. 3 x N now works, with a warning; 3 x 3 is
 %   % always one point per row
-% - Warns when a point or a base station is outside the limits
+% - Warns when an altitude is outside -500 to 15000 m
 
 % TO-DO:
 % - (none)

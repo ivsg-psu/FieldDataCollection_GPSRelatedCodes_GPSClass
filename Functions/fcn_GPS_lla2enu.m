@@ -14,7 +14,8 @@ function path_ENU = fcn_GPS_lla2enu(path_LLA, reference_LLA, varargin)
 %       Latitude and longitude in degrees, altitude in meters. An altitude
 %       outside -500 to 15000 m brings the warning
 %       GPS:points:outsideLimits. A latitude outside -90 to 90 or a
-%       longitude outside -180 to 180 degrees is an error.
+%       longitude outside -180 to 180 degrees is an error (for 180 to 360,
+%       subtract 360).
 %   reference_LLA: a reference point as 1x3 vector in Geodetic coordinate
 %   system
 %   varargin: figure number for debugging or plotting

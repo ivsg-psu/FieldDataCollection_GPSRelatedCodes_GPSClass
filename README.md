@@ -150,7 +150,11 @@ This repo needs no other library: its list of libraries, dependencies.json, is e
     <br>
   </li> 
 	<li>
-    fcn_GPS_checkLimitsLLA.m : Warns when latitude, longitude or altitude is outside the usual limits.
+    fcn_GPS_checkLimitsLLA.m : Stops when a latitude or longitude is out of range, and warns when an altitude is outside the usual limits.
+    <br>
+  </li> 
+	<li>
+    fcn_GPS_checkColumnsXYZ.m : Warns when three XYZ points seem to be given one per column.
     <br>
   </li> 
 	<li>
@@ -341,22 +345,21 @@ also link to more resources. -->
 
 ### How to give points
 
-**Points are N x 3: one point per row.** This holds for the class and for all functions.
+**Points are N x 3: one point per row.** This holds for the class and for all functions, for what you give and for what you get. One point is 1 x 3.
 
 * **3 x N (one point per column) still works, with a warning** (`GPS:points:notNx3`). Please turn such points yourself: write `points'` in place of `points`.
-* **Exactly three points (3 x 3) are always read as one point per row.** Their size cannot show a mistake: three points given one per column are converted wrongly, mostly without a warning. So always give one point per row.
-* **Two methods of the class give their result one point per column:** `WGSXYZ2ENU` and `ENU2WGSXYZ` give 3 x N. Turn it before you pass it on: `ENU = gps_object.WGSXYZ2ENU(XYZ)';`. For one point, `WGSLLA2XYZ` and `WGSXYZ2LLA` give a 3 x 1 column. Everything else gives N x 3.
+* **Exactly three points (3 x 3) are always read as one point per row.** Their size cannot show a mistake: three points given one per column are converted wrongly. For ENU there is no warning. For three XYZ points near the ground, the code can mostly tell, and warns (`GPS:points:maybeColumns`); `help fcn_GPS_checkColumnsXYZ` says what it misses. So always give one point per row.
+* **Older code:** up to release GPSClass_v2023_06_29, `WGSXYZ2ENU` and `ENU2WGSXYZ` gave one point per column. If your code turns their result, take that out. These two methods say so once per MATLAB session (`GPS:points:outputIsNx3`).
 
 **Latitude, longitude and altitude are checked** when you give them:
 
-| | Warning (`GPS:points:outsideLimits`) | Error |
+| | Allowed | Outside |
 |---|---|---|
-| Latitude | | outside -90 to 90 degrees |
-| Longitude, class | 180 to 360 degrees | outside -180 to 360 degrees |
-| Longitude, functions | | outside -180 to 180 degrees |
-| Altitude | outside -500 to 15000 meters | |
+| Latitude | -90 to 90 degrees | an error |
+| Longitude | -180 to 180 degrees | an error; for 180 to 360 degrees, subtract 360 |
+| Altitude | -500 to 15000 meters | the warning `GPS:points:outsideLimits`; the point is still converted |
 
-After a warning, the points are still converted. To switch a warning off, for example the altitude warning for satellites: `warning('off','GPS:points:outsideLimits')`.
+To switch a warning off, for example the altitude warning for satellites: `warning('off','GPS:points:outsideLimits')`.
 
 ### Examples
 
@@ -402,19 +405,23 @@ Corrects the GPS class for exactly three points, for several points at once and 
 
 **What's new**
 
-* **One layout for points:** every method and function takes N x 3, one point per row. 3 x N works everywhere too, with a warning that says what to change. See [How to give points](#how-to-give-points).
-* **Limits:** a longitude above 180 degrees (class) or an altitude outside -500 to 15000 meters brings a warning. The points are still converted.
+* **One layout for points:** every method and function takes and gives N x 3, one point per row. 3 x N input works everywhere too, with a warning that says what to change. See [How to give points](#how-to-give-points).
+* **Checks:** an altitude outside -500 to 15000 meters brings a warning, and so do three XYZ points that seem to be given one per column.
 * **Demos:** `script_demo_GPS` opens a menu of three demos that play as panels, each with an explanation file in Documents.
 * **No libraries to install:** the code runs without DebugTools and without an internet connection.
 * **Tests:** `script_test_GPS` tests the class, and every function has a test that compares values.
 
 **What may break**
 
-* **Exactly three points, one per column:** a 3 x 3 input fits both shapes. `ENU2WGSLLA` now always reads it as one point per **row**, `[east north up]`. If your points are in columns, for example straight from `WGSXYZ2ENU`, turn them yourself. This is right for any number of points in columns:
+* **`WGSXYZ2ENU` and `ENU2WGSXYZ` now give N x 3, one point per row.** They gave 3 x N. If your code turns the result, take that out. This matters most with exactly three points, where a turned result is read wrongly. The two methods say so once per MATLAB session.
+  * before: `ENU = gps_object.WGSXYZ2ENU(XYZ)';`
+  * now: `ENU = gps_object.WGSXYZ2ENU(XYZ);`
+* **`WGSLLA2XYZ` and `WGSXYZ2LLA` now give one point as a row, 1 x 3.** They gave a column, 3 x 1. Code that turns the result, or puts it together with other columns, must change.
+* **Exactly three points, one per column:** a 3 x 3 input fits both layouts. It is now always read as one point per **row**. If your points are in columns, turn them yourself. This is right for any number of points in columns:
   * before: `LLA = gps_object.ENU2WGSLLA(ENU);`
   * now: `LLA = gps_object.ENU2WGSLLA(ENU');`
-* **New warnings:** code that gives points one per column, or points outside the limits, now prints warnings. The answers are the same. Each warning has a name, so you can switch it off: `GPS:points:notNx3` and `GPS:points:outsideLimits`.
-* **Several points in `WGSXYZ2LLA`:** the result is now N x 3, one point per row. For one point it is still 3 x 1.
+* **Longitudes of 180 to 360 degrees are an error in the class too.** Subtract 360: write -77.84 in place of 282.16.
+* **New warnings:** code that gives points one per column, an altitude outside -500 to 15000 meters, or three XYZ points in columns now prints a warning. Each has a name, so you can switch it off: `GPS:points:notNx3`, `GPS:points:outsideLimits`, `GPS:points:maybeColumns` and `GPS:points:outputIsNx3`.
 * **An error where a call used to hang:** `WGSXYZ2LLA` and `ENU2WGSLLA` used to run forever for some points. Up to the distance of the moon they now give the answer. For points very much farther away they may stop with the error `GPS:WGSXYZ2LLA:didNotSettle`, so code that converts such points must be ready for it.
 * **Main script:** `script_test_GPSclass` is now `script_demo_GPS`. The comparison script in the root folder is now the demo `script_demo_GPS_compareMethods`.
 * **Two functions have new names:** `fcn_GPS_compareCSConversion` (was `fcn_compareCSConversion`) and `fcn_GPS_setFigureFormat` (was `fcn_setFigureFormat`). The old names still work, with a warning that says what to write instead.

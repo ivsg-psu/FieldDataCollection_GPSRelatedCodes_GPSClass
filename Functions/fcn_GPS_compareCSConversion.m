@@ -104,11 +104,15 @@ end
 
 % One point per row (3 x N is turned, with a warning)
 pathInput = fcn_GPS_arrangePoints(pathInput, 'fcn_GPS_compareCSConversion');
-% The limits are checked here once, then not again for every point below
+% The points are checked here once, then not again for every point below
 if flag_check_inputs && startsWith(convertMode,'lla')
     fcn_GPS_checkLimitsLLA(pathInput, 'fcn_GPS_compareCSConversion');
+elseif flag_check_inputs && startsWith(convertMode,'xyz')
+    fcn_GPS_checkColumnsXYZ(pathInput, 'fcn_GPS_compareCSConversion');
 end
-warningState = warning('off','GPS:points:outsideLimits');
+warningState = [warning('off','GPS:points:outsideLimits'); ...
+    warning('off','GPS:points:maybeColumns'); ...
+    warning('off','GPS:points:outputIsNx3')];
 restoreWarning = onCleanup(@() warning(warningState));
 
 gpsObj = GPSObject;
@@ -117,7 +121,7 @@ if strcmp(convertMode,'lla2xyz')
 resultAg1 = zeros(size(pathInput));
 for ii = 1:height(pathInput)
 temp = pathInput(ii,:);
-resultAg1(ii,:) = gpsObj.WGSLLA2XYZ(temp(1),temp(2),temp(3))';
+resultAg1(ii,:) = gpsObj.WGSLLA2XYZ(temp(1),temp(2),temp(3));
 end
 resultAg2 = fcn_GPS_lla2xyz(pathInput);
 resultAg3 = lla2ecef(pathInput);
@@ -133,7 +137,7 @@ end
 
 %% ENU TO XYZ
 if strcmp(convertMode,'enu2xyz')
-resultAg1 = gpsObj.ENU2WGSXYZ(pathInput,referenceLLA(1),referenceLLA(2),referenceLLA(3))';
+resultAg1 = gpsObj.ENU2WGSXYZ(pathInput,referenceLLA(1),referenceLLA(2),referenceLLA(3));
 resultAg2 = fcn_GPS_enu2xyz(pathInput,referenceLLA);
 wgs84 = wgs84Ellipsoid('meter');
 resultAg3 = zeros(size(pathInput));
@@ -155,7 +159,7 @@ end
 
 %% XYZ to ENU
 if strcmp(convertMode,'xyz2enu')
-resultAg1 = gpsObj.WGSXYZ2ENU(pathInput,referenceLLA(1),referenceLLA(2),referenceLLA(3))';
+resultAg1 = gpsObj.WGSXYZ2ENU(pathInput,referenceLLA(1),referenceLLA(2),referenceLLA(3));
 resultAg2 = fcn_GPS_xyz2enu(pathInput,referenceLLA);
 wgs84 = wgs84Ellipsoid;
 for ii = 1:height(pathInput)
@@ -170,7 +174,7 @@ if strcmp(convertMode,'xyz2lla')
 resultAg1 = zeros(size(pathInput));
 for ii = 1:height(pathInput)
 temp = pathInput(ii,:);
-resultAg1(ii,:) = gpsObj.WGSXYZ2LLA(temp)';
+resultAg1(ii,:) = gpsObj.WGSXYZ2LLA(temp);
 end
 clear temp;
 resultAg2 = fcn_GPS_xyz2lla(pathInput);

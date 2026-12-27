@@ -17,7 +17,7 @@
 
 ## Purpose
 MATLAB code that converts GPS positions between three coordinate systems: latitude-longitude-altitude (LLA), east-north-up (ENU) and earth-centered XYZ (ECEF), for IVSG projects that measure with GPS; UTM is not supported (from README.md). It holds the same conversions twice: the class `Functions/GPS.m`, and standalone functions `fcn_GPS_*` written to test the class (from Functions/fcn_GPS_lla2enu.m:4). `Python/` holds an old Python copy of the class, not maintained (D004).
-Who uses it today: asked of RepoCensus (REQ_GPSClass_W009); until it answers, every method name and output shape counts as in use (D005).
+Who uses it today: asked of RepoCensus (REQ_GPSClass_W009); until it answers, every method name and output counts as in use (D005; the layout of outputs was changed by D012).
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -40,16 +40,17 @@ All of these were run on 2026-12-27 in MATLAB R2025b; read the Gotchas first.
 - `Python/`: `GPS.py` and a timing script, `GPS_test.py`; not maintained (D004).
 
 ## Single sources ("one list in one place")
-- Default base station (MATLAB): the properties at the top of `Functions/GPS.m`, calibrated 03/17/2023, altitude in the WGS 84 datum (from Functions/GPS.m:26-28 and D007). `Python/GPS.py:23-25` still has the older one.
-- Input types and their checks: `Functions/fcn_GPS_checkInputsToFunctions.m` (from its header).
+- Default base station (MATLAB): the properties at the top of `Functions/GPS.m`, calibrated 03/17/2023, altitude in the WGS 84 datum (from Functions/GPS.m and D007). `Python/GPS.py:23-25` still has the older one.
+- Input types and their checks: `Functions/fcn_GPS_checkInputsToFunctions.m` (from its header). The rule for the layout of points, and the limits for LLA: the static methods in `Functions/GPS.m`.
 - Libraries to install: `dependencies.json`, empty. The list of demos: `demoList` in `script_demo_GPS.m` (EDIT HERE).
-- Not single: the WGS84 constants are written in `GPS.m:40-42`, `fcn_GPS_lla2xyz.m`, `fcn_GPS_xyz2lla.m` and `Python/GPS.py:11-13` (same values in all four, compared by reading).   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+- Not single: the WGS84 constants are written in `GPS.m`, `fcn_GPS_lla2xyz.m`, `fcn_GPS_xyz2lla.m` and `Python/GPS.py:11-13` (same values in all four, compared by reading).   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-- Units: latitude and longitude in degrees, altitude in meters above the WGS84 ellipsoid, XYZ in meters; north and east are positive, south and west negative (from Functions/GPS.m:90-92). ENU in meters (from the axis labels in Functions/fcn_GPS_lla2enu.m).
-- Column order: `[latitude longitude altitude]`, `[east north up]`, `[X Y Z]`, one point per row, N x 3 (from Functions/fcn_GPS_checkInputsToFunctions.m and Data/README_DATA.md).
+- Units: latitude and longitude in degrees, altitude in meters above the WGS84 ellipsoid, XYZ in meters; north and east are positive, south and west negative (from Functions/GPS.m). ENU in meters (from the axis labels in Functions/fcn_GPS_lla2enu.m).
+- Points are N x 3, one per row, in and out, everywhere: `[latitude longitude altitude]`, `[east north up]`, `[X Y Z]`. 3 x N input works with the warning `GPS:points:notNx3`; 3 x 3 is always read as one point per row (D011, D012; README.md, "How to give points").
+- LLA input: latitude outside -90 to 90 or longitude outside -180 to 180 degrees is an error; altitude outside -500 to 15000 m is a warning (D012).
 - `XYZ` in the code and `ECEF` in the README and the input checks are the same system (from Functions/fcn_GPS_lla2xyz.m:2-4).
-- The class takes the base station as three numbers, or uses its default; the standalone functions always need `reference_LLA`, 1 x 3 (from Functions/GPS.m:60 and Functions/fcn_GPS_lla2enu.m:11).
+- The class takes the base station as three numbers, or uses its default; the standalone functions always need `reference_LLA`, 1 x 3 (from Functions/GPS.m and Functions/fcn_GPS_lla2enu.m:11).
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
@@ -62,7 +63,7 @@ All of these were run on 2026-12-27 in MATLAB R2025b; read the Gotchas first.
 - LLA, or "Geodetic": latitude, longitude, altitude (from README.md:81 and Functions/fcn_GPS_lla2xyz.m:3).
 - ENU: east, north, up, measured from a base station (from README.md:21).
 - ECEF, or XYZ: earth-centered, earth-fixed (from README.md:21).
-- Base station, or reference: the point where ENU is zero; the default is at the Penn State test track (from Functions/GPS.m:24-28, :55).
+- Base station, or reference: the point where ENU is zero; the default is at the Penn State test track (from Functions/GPS.m).
 - Standalone: the `fcn_GPS_*` functions, as opposed to the class (from README.md).
 
 ## Gotchas
@@ -72,8 +73,8 @@ What running changes:
 - Every test script closes all open figures.
 
 What surprises in the code:
-- The class returns two shapes: `WGSLLA2ENU` and `ENU2WGSLLA` give N x 3, but `WGSXYZ2ENU` and `ENU2WGSXYZ` give 3 x N, and `WGSLLA2XYZ` and `WGSXYZ2LLA` take one point and give 3 x 1 (from Functions/GPS.m). The standalone functions always give N x 3.
-- `ENU2WGSLLA` turns a 3 x N input to N x 3 by itself, except 3 x 3, which is always read as one point per row; the output of `WGSXYZ2ENU` must be turned by the caller: `ENU2WGSLLA(ENU')` (from its help text; D006).
-- Longitude limits differ: the class accepts -180 to 360, the standalone functions -180 to 180 (from Functions/GPS.m:105 and Functions/fcn_GPS_checkInputsToFunctions.m).
-- The Python and MATLAB defaults are two different base stations, so the same LLA point gives different ENU values (from Python/GPS.py:23-25 and Functions/GPS.m:26-28; Python/README_PYTHON.md).
+- Up to release GPSClass_v2023_06_29, `WGSXYZ2ENU` and `ENU2WGSXYZ` gave 3 x N, and `WGSLLA2XYZ` and `WGSXYZ2LLA` gave 3 x 1. Older code that uses them may turn the result; with exactly three points that is now wrong (D012).
+- `GPS.m` works alone, without the other files: the layout and limit checks are static methods of the class, and `fcn_GPS_arrangePoints`, `fcn_GPS_checkLimitsLLA` and `fcn_GPS_checkColumnsXYZ` only call them.
+- `WGSXYZ2ENU` and `ENU2WGSXYZ` warn once per MATLAB session (`GPS:points:outputIsNx3`). A test that expects no warning calls one of them first.
+- The Python and MATLAB defaults are two different base stations, so the same LLA point gives different ENU values (from Python/GPS.py:23-25 and Functions/GPS.m; Python/README_PYTHON.md).
 - The sample path's ENU file is measured from 40.7934, -77.8600, 351.7392 m, not from the default base station (Data/README_DATA.md).

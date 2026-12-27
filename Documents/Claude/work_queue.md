@@ -44,6 +44,7 @@ No open cards: everything known is in the release GPSClass_v2026_12_27.
 
 
 ## Finished (newest first)
+- 2026-12-27 Release check on commit 79a128a, in a fresh clone from GitHub: 222 of 222 sections and the class test 23 of 23, no warnings (the run before: 211 and 21). `CLAUDE.md` brought up to date after it (Q012 A).
 - 2026-12-27 W016: Sean's answers to Q010, Q011 and the XYZ check (D012): every class method gives N x 3 (1 x 3 for one point), and two of them say so once per session; latitude and longitude out of range are errors everywhere; three XYZ points in columns bring a warning (`fcn_GPS_checkColumnsXYZ`).
 - 2026-12-27 W015: points are N x 3 in every class method and every `fcn_GPS_` conversion; 3 x N works with the warning `GPS:points:notNx3`; 3 x 3 is always one point per row; LLA outside the limits warns (`GPS:points:outsideLimits`). New: `fcn_GPS_arrangePoints`, `fcn_GPS_checkLimitsLLA`; the rule itself is in `Functions/GPS.m`. Tests for 1 to 4 points in both layouts and for each limit from both sides.
 - 2026-12-27 B005: `WGSXYZ2LLA` gave one wrong answer for several points, and `WGSXYZ2ENU` a wrong 3 x 3 table for one point as a column, both without an error. Found by reading, then by TEST case 20008 of `Functions/script_test_GPS.m`, which failed first. Fixed with W015.

@@ -69,3 +69,4 @@ Affects: W015, every method and function that takes points; confirms D006.
 3. Yes to a warning for three XYZ points that seem to be in columns.
 ← Q011 B, Q010 (neither option)
 Affects: W016. Supersedes D005 for the output layout of the four class methods.
+Later the same day, by click in this repo's chat (read at 15:15): "Yes, update it" (`CLAUDE.md`, the facts about points).  ← Q012 A

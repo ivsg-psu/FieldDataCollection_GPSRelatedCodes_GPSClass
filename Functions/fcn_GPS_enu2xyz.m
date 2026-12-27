@@ -7,7 +7,10 @@ function path_XYZ = fcn_GPS_enu2xyz(path_ENU, reference_LLA, varargin)
 %   path_XYZ = fcn_GPS_enu2xyz(path_ENU, reference_LLA, figNum)
 %
 % INPUTS:
-%   path_ENU: a path(s) as 1x3 vector in ENU coordinate system
+%   path_ENU: a path(s) as Nx3 vector in ENU coordinate system
+%       Give N x 3, ONE POINT PER ROW. 3 x N works too, with the warning
+%       GPS:points:notNx3. EXACTLY THREE POINTS (3 x 3) are always read
+%       as one point per row: their size cannot show a mistake.
 %   reference_LLA: a reference point as 1x3 vector in Geodetic coordinate
 %   system
 %   varargin: figure number for debugging or plotting
@@ -37,6 +40,8 @@ function path_XYZ = fcn_GPS_enu2xyz(path_ENU, reference_LLA, varargin)
 % - IVSG template v1.10: input checks and debugging can be switched from
 %   % outside, with MATLABFLAG_GPS_FLAG_CHECK_INPUTS and
 %   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
+% - Points are N x 3, one per row. 3 x N now works, with a warning; 3 x 3 is
+%   % always one point per row
 
 % TO-DO:
 % - (none)
@@ -76,7 +81,13 @@ if flag_check_inputs
     if 2 > nargin || 3 < nargin
         error('Incorrect number of input arguments.')
     end
-    
+end
+
+% One point per row (3 x N is turned, with a warning)
+path_ENU = fcn_GPS_arrangePoints(path_ENU, 'fcn_GPS_enu2xyz');
+reference_LLA = fcn_GPS_arrangePoints(reference_LLA, 'fcn_GPS_enu2xyz (base station)');
+
+if flag_check_inputs
     fcn_GPS_checkInputsToFunctions(path_ENU, 'path_ENU')
     fcn_GPS_checkInputsToFunctions(reference_LLA, 'point_LLA')
 end

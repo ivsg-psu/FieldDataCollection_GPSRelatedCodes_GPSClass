@@ -1,4 +1,34 @@
 classdef GPS < handle
+    % GPS converts points between three coordinate systems:
+    %   LLA: latitude (degrees), longitude (degrees), altitude (meters above
+    %        the WGS84 ellipsoid)
+    %   ENU: east, north, up (meters) from a base station
+    %   XYZ: earth-centered coordinates, also called ECEF (meters)
+    %
+    % HOW TO GIVE POINTS: N x 3, ONE POINT PER ROW, for example
+    %   [east1 north1 up1; east2 north2 up2]
+    %   * 3 x N (one point per column) still works, with the warning
+    %     GPS:points:notNx3. Please turn such points yourself: points'
+    %   * EXACTLY THREE POINTS (3 x 3) fit both layouts, and are always read
+    %     as one point per row. Their size cannot show a mistake: three
+    %     points given one per column are converted WRONGLY, mostly without
+    %     a warning. So always give one point per row.
+    %   * WGSLLA2ENU takes latitude, longitude and altitude as three lists:
+    %     give three columns
+    %
+    % WHAT YOU GET: ENU2WGSLLA and WGSLLA2ENU give N x 3. BUT WGSXYZ2ENU and
+    % ENU2WGSXYZ GIVE 3 x N, one point per column: turn their output before
+    % you pass it on, for example
+    %   ENU = gps_object.WGSXYZ2ENU(XYZ)';
+    %
+    % LIMITS: LLA input outside these limits brings the warning
+    % GPS:points:outsideLimits, and is still converted:
+    %   latitude -90 to 90, longitude -180 to 180 (degrees),
+    %   altitude -500 to 15000 (meters)
+    % A latitude outside -90 to 90, or a longitude outside -180 to 360, is
+    % an error. For satellites, switch the altitude warning off with
+    %   warning('off','GPS:points:outsideLimits')
+    %
     % CHANGELOG
     % 2023_04_14 - sbrennan@psu.edu
     % - added check for GPS conversions    
@@ -16,6 +46,12 @@ classdef GPS < handle
     %   % * Fixed bug where it never finished for some points at satellite
     %   %   heights (altitude was missing from one derivative)
     %   % * Gives an error, not an endless loop, if it finds no answer
+    %   % * Fixed bug where several points gave one wrong answer: it now
+    %   %   takes N x 3 and gives N x 3 (one point still gives 3 x 1)
+    % - In all methods
+    %   % * Points are N x 3, one per row. 3 x N works in every method, with
+    %   %   a warning; 3 x 3 is always one point per row
+    %   % * Warns when LLA input is outside the limits
 
        
     % Class properties and variables
@@ -51,6 +87,7 @@ classdef GPS < handle
                 obj.reference_latitude = reference_latitude;
                 obj.reference_longitude = reference_longitude;
                 obj.reference_altitude = reference_altitude;
+                GPS.checkLimitsLLA([reference_latitude, reference_longitude, reference_altitude], 'GPS (base station)');
             else
                 fprintf('Using default base station coordinates at LTI test track\n')
             end
@@ -58,43 +95,255 @@ classdef GPS < handle
         end
         
         function ENU = WGSLLA2ENU(obj, latitude, longitude, altitude, reference_latitude, reference_longitude, reference_altitude)
-            
+            % WGSLLA2ENU converts latitude, longitude (degrees) and altitude
+            % (meters) to east, north, up (meters) from the base station.
+            %
+            % FORMAT:
+            %   ENU = gps_object.WGSLLA2ENU(latitude, longitude, altitude)
+            %   ENU = gps_object.WGSLLA2ENU(latitude, longitude, altitude, reference_latitude, reference_longitude, reference_altitude)
+            %
+            % latitude, longitude, altitude: three N x 1 COLUMNS, so one
+            % point per row. Rows (1 x N) work too, with a warning. Input
+            % outside the limits (see "help GPS") brings a warning.
+            %
+            % ENU: N x 3, one point per row
+
             if nargin == 4
-               
+
                 reference_latitude = obj.reference_latitude;
                 reference_longitude = obj.reference_longitude;
                 reference_altitude = obj.reference_altitude;
-                
+            else
+                GPS.checkLimitsLLA([reference_latitude, reference_longitude, reference_altitude], 'WGSLLA2ENU (base station)');
             end
-            
+
             % Disambiguation - added 2023_06_28
             % Check if matrix is in the correct orientation
             if length(latitude(:,1))==1 && length(latitude(1,:))>1
+                warning('GPS:points:notNx3', ...
+                    ['WGSLLA2ENU: latitude, longitude and altitude were given as rows (1 x N). ' ...
+                    'They were turned. Please give columns (N x 1), one point per row.']);
                 latitude = latitude';
                 longitude = longitude';
                 altitude = altitude';
             end
-            
-            
+            GPS.checkLimitsLLA([latitude(:), longitude(:), altitude(:)], 'WGSLLA2ENU');
+
             %ENU = zeros(3,length(latitude));
             ENU = zeros(length(latitude(:,1)),3); % Disambiguation - added 2023_04_14
             for ith_row = 1:length(latitude(:,1))  % Disambiguation - added 2023_04_14
-            
-                XYZ = WGSLLA2XYZ(obj, latitude(ith_row), longitude(ith_row), altitude(ith_row))';
-                ENU(ith_row,:) = WGSXYZ2ENU(obj, XYZ, reference_latitude, reference_longitude, reference_altitude);
+
+                XYZ = GPS.convertLLA2XYZ(latitude(ith_row), longitude(ith_row), altitude(ith_row))';
+                ENU(ith_row,:) = GPS.convertXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude);
             end
-            
-            
+
+
         end
-        
+
+        function XYZ = WGSLLA2XYZ(~, latitude, longitude, altitude)
+            % WGSLLA2XYZ converts ONE point from latitude, longitude
+            % (degrees) and altitude (meters) to earth-centered XYZ (meters).
+            %
+            % FORMAT:
+            %   XYZ = gps_object.WGSLLA2XYZ(latitude, longitude, altitude)
+            %
+            % latitude, longitude, altitude: one number each. Input outside
+            % the limits (see "help GPS") brings a warning. For several
+            % points, use fcn_GPS_lla2xyz.
+            %
+            % XYZ: 3 x 1, a COLUMN. The other methods take one point per
+            % row: turn it before you pass it on (XYZ').
+
+            GPS.checkLimitsLLA([latitude, longitude, altitude], 'WGSLLA2XYZ');
+            XYZ = GPS.convertLLA2XYZ(latitude, longitude, altitude);
+
+        end
+
+        function ENU = WGSXYZ2ENU(obj, XYZ, reference_latitude, reference_longitude, reference_altitude)
+            % WGSXYZ2ENU converts earth-centered XYZ (meters) to east,
+            % north, up (meters) from the base station.
+            %
+            % FORMAT:
+            %   ENU = gps_object.WGSXYZ2ENU(XYZ)
+            %   ENU = gps_object.WGSXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude)
+            %
+            % XYZ: N x 3, one point per ROW. 3 x N works too, with a
+            % warning. EXACTLY THREE POINTS (3 x 3) are always read as one
+            % point per row.
+            %
+            % ENU: 3 x N, ONE POINT PER COLUMN, unlike the input. Turn it
+            % before you pass it on: ENU = gps_object.WGSXYZ2ENU(XYZ)';
+
+            if nargin == 2
+
+                reference_latitude = obj.reference_latitude;
+                reference_longitude = obj.reference_longitude;
+                reference_altitude = obj.reference_altitude;
+            else
+                GPS.checkLimitsLLA([reference_latitude, reference_longitude, reference_altitude], 'WGSXYZ2ENU (base station)');
+            end
+
+            XYZ = GPS.arrangePoints(XYZ, 'WGSXYZ2ENU');
+            ENU = GPS.convertXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude);
+
+        end
+
+        function XYZ = ENU2WGSXYZ(obj, ENU, reference_latitude, reference_longitude, reference_altitude)
+            % ENU2WGSXYZ converts east, north, up (meters) from the base
+            % station to earth-centered XYZ (meters).
+            %
+            % FORMAT:
+            %   XYZ = gps_object.ENU2WGSXYZ(ENU)
+            %   XYZ = gps_object.ENU2WGSXYZ(ENU, reference_latitude, reference_longitude, reference_altitude)
+            %
+            % ENU: N x 3, one point per ROW. 3 x N works too, with a
+            % warning. EXACTLY THREE POINTS (3 x 3) are always read as one
+            % point per row.
+            %
+            % XYZ: 3 x N, ONE POINT PER COLUMN, unlike the input. Turn it
+            % before you pass it on: XYZ = gps_object.ENU2WGSXYZ(ENU)';
+
+            if nargin == 2
+
+                reference_latitude = obj.reference_latitude;
+                reference_longitude = obj.reference_longitude;
+                reference_altitude = obj.reference_altitude;
+            else
+                GPS.checkLimitsLLA([reference_latitude, reference_longitude, reference_altitude], 'ENU2WGSXYZ (base station)');
+            end
+
+            ENU = GPS.arrangePoints(ENU, 'ENU2WGSXYZ');
+            XYZ = GPS.convertENU2XYZ(ENU, reference_latitude, reference_longitude, reference_altitude);
+
+        end
+
+        function LLA = WGSXYZ2LLA(~, XYZ)
+            % WGSXYZ2LLA converts earth-centered XYZ (meters) to latitude,
+            % longitude (degrees) and altitude (meters).
+            %
+            % FORMAT:
+            %   LLA = gps_object.WGSXYZ2LLA(XYZ)
+            %
+            % XYZ: N x 3, one point per ROW. 3 x N works too, with a
+            % warning. EXACTLY THREE POINTS (3 x 3) are always read as one
+            % point per row.
+            %
+            % LLA: N x 3, one point per row. But for ONE point: 3 x 1, a
+            % column, as in earlier releases.
+
+            XYZ = GPS.arrangePoints(XYZ, 'WGSXYZ2LLA');
+            num_points = size(XYZ,1);
+            LLA = zeros(num_points,3);
+            for ith_row = 1:num_points
+                LLA(ith_row,:) = GPS.convertXYZ2LLA(XYZ(ith_row,:));
+            end
+            if 1 == num_points
+                LLA = LLA';
+            end
+
+        end
+
+        function LLA = ENU2WGSLLA(obj, ENU, varargin)
+            % ENU2WGSLLA converts east-north-up points (in meters) to
+            % latitude (degrees), longitude (degrees) and altitude (meters
+            % above the WGS84 ellipsoid).
+            %
+            % FORMAT:
+            %   LLA = gps_object.ENU2WGSLLA(ENU)
+            %   LLA = gps_object.ENU2WGSLLA(ENU, reference_latitude, reference_longitude, reference_altitude)
+            %
+            % ENU: N x 3, one point per ROW: [east north up]. 3 x N (one
+            % point per column) works too, with a warning. EXACTLY THREE
+            % POINTS (3 x 3) fit both layouts and are always read as one
+            % point per row. If your points are in columns, turn them
+            % yourself, which is right for any number of points:
+            %   LLA = gps_object.ENU2WGSLLA(ENU')
+            % This is needed for the output of WGSXYZ2ENU, which has one
+            % point per column.
+            %
+            % LLA: N x 3, one point per row
+
+            if nargin == 2
+
+                ref_latitude = obj.reference_latitude;
+                ref_longitude = obj.reference_longitude;
+                ref_altitude = obj.reference_altitude;
+            else
+                ref_latitude = varargin{1};
+                ref_longitude = varargin{2};
+                ref_altitude = varargin{3};
+                GPS.checkLimitsLLA([ref_latitude, ref_longitude, ref_altitude], 'ENU2WGSLLA (base station)');
+            end
+
+            ENU = GPS.arrangePoints(ENU, 'ENU2WGSLLA');
+
+            LLA = zeros(length(ENU(:,1)),3);   % Disambiguation - added 2023_04_14
+            for i = 1:length(ENU(:,1))         % Disambiguation - added 2023_04_14
+
+                XYZ = GPS.convertENU2XYZ(ENU(i,:), ref_latitude, ref_longitude, ref_altitude);
+                LLA(i,:) = GPS.convertXYZ2LLA(XYZ);
+
+            end
+
+        end
+
+    end
+
+    % The two checks, also used by the functions fcn_GPS_arrangePoints and
+    % fcn_GPS_checkLimitsLLA. They are here so that the class needs no other
+    % file
+    methods (Static, Hidden)
+
+        function points = arrangePoints(points, callerName)
+            % Gives N x 3, one point per row. 3 x N is turned, with a
+            % warning. 3 x 3 is left as it is: its size cannot show which
+            % way it is meant. Any other size is left for the caller.
+            if size(points,1)==3 && size(points,2)~=3
+                warning('GPS:points:notNx3', ...
+                    ['%s: the points were given as 3 x %.0f, one point per column. They were turned. ' ...
+                    'Please give N x 3, one point per row (write points'' in place of points): ' ...
+                    'with exactly three points, this code cannot see the difference, and the answer is wrong.'], ...
+                    callerName, size(points,2));
+                points = points';
+            end
+        end
+
+        function checkLimitsLLA(points, callerName)
+            % Warns, once, if any row of [latitude longitude altitude] is
+            % outside the limits
+            outside = {};
+            if any(points(:,1) < -90 | points(:,1) > 90)
+                outside{end+1} = 'latitude outside -90 to 90 degrees';
+            end
+            if any(points(:,2) < -180 | points(:,2) > 180)
+                outside{end+1} = 'longitude outside -180 to 180 degrees';
+            end
+            if any(points(:,3) < -500 | points(:,3) > 15000)
+                outside{end+1} = 'altitude outside -500 to 15000 meters';
+            end
+            if ~isempty(outside)
+                hint = '';
+                if isequal(size(points),[3 3])
+                    hint = [' With exactly three points, this can mean that they were given in columns: ' ...
+                        'give one point per row, [latitude longitude altitude].'];
+                end
+                warning('GPS:points:outsideLimits', '%s: %s.%s', callerName, strjoin(outside,'; '), hint);
+            end
+        end
+
+    end
+
+    % The conversions themselves, without checks of layout and limits
+    methods (Static, Access = private)
+
         % Returns the equivalent WGS84 XYZ coordinates (in meters) for a given geodetic latitude (degrees),
         % longitude (degrees), and altitude above the WGS84 ellipsoid in meters.  Note: N latitude is positive,
         % S latitude is negative, E longitude is positive, W longitude is negative.
         %
         % Ref: Decker, B. L., World Geodetic System 1984,
-        % Defense Mapping Agency Aerospace Center. 
-        function XYZ = WGSLLA2XYZ(obj, latitude, longitude, altitude)
-            
+        % Defense Mapping Agency Aerospace Center.
+        function XYZ = convertLLA2XYZ(latitude, longitude, altitude)
+
             slat = sin(deg2rad(latitude));
             clat = cos(deg2rad(latitude));
             r_n = GPS.A_EARTH / sqrt(1 - GPS.NAV_E2 * slat * slat);           
@@ -108,18 +357,11 @@ classdef GPS < handle
             
         end
         
-        function ENU = WGSXYZ2ENU(obj, XYZ, reference_latitude, reference_longitude, reference_altitude)
-            
-            if nargin == 2
-               
-                reference_latitude = obj.reference_latitude;
-                reference_longitude = obj.reference_longitude;
-                reference_altitude = obj.reference_altitude;
-                
-            end
-           
+        % XYZ is N x 3, ENU is 3 x N
+        function ENU = convertXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude)
+
             % First, calculate the xyz of reflat, reflon, refalt
-            refXYZ = WGSLLA2XYZ(obj, reference_latitude, reference_longitude, reference_altitude)';
+            refXYZ = GPS.convertLLA2XYZ(reference_latitude, reference_longitude, reference_altitude)';
 
             % Difference xyz from reference point
             diffXYZ = XYZ - refXYZ;
@@ -150,16 +392,9 @@ classdef GPS < handle
             ENU = R * diffXYZ';
         end
         
-        function XYZ = ENU2WGSXYZ(obj, ENU, reference_latitude, reference_longitude, reference_altitude)
-            
-            if nargin == 2
-               
-                reference_latitude = obj.reference_latitude;
-                reference_longitude = obj.reference_longitude;
-                reference_altitude = obj.reference_altitude;
-                
-            end
-            
+        % ENU is N x 3, XYZ is 3 x N
+        function XYZ = convertENU2XYZ(ENU, reference_latitude, reference_longitude, reference_altitude)
+
             % Rotate the ENU vector to XYZ frame
             
             % Rotate about Z-axis
@@ -186,15 +421,16 @@ classdef GPS < handle
             %diffXYZ = R \ ENU;
             diffXYZ = R \ ENU';
             % Calculate the XYZ of the reference latitude, longitude, altitude
-            refXYZ = WGSLLA2XYZ(obj, reference_latitude, reference_longitude, reference_altitude);
+            refXYZ = GPS.convertLLA2XYZ(reference_latitude, reference_longitude, reference_altitude);
             
             % Add the difference to the reference
             XYZ = diffXYZ + refXYZ;
             
         end
         
-        function LLA = WGSXYZ2LLA(obj, XYZ)
-           
+        % XYZ is one point, LLA is 3 x 1
+        function LLA = convertXYZ2LLA(XYZ)
+
             if ((XYZ(1) == 0.0) && (XYZ(2) == 0.0))
                 longitude = 0.0;
             else
@@ -261,72 +497,9 @@ classdef GPS < handle
             end
             
             LLA = [latitude; longitude; altitude];
-            
+
         end
 
-        function LLA = ENU2WGSLLA(obj, ENU, varargin)
-            % ENU2WGSLLA converts east-north-up points (in meters) to
-            % latitude (degrees), longitude (degrees) and altitude (meters
-            % above the WGS84 ellipsoid).
-            %
-            % FORMAT:
-            %   LLA = gps_object.ENU2WGSLLA(ENU)
-            %   LLA = gps_object.ENU2WGSLLA(ENU, reference_latitude, reference_longitude, reference_altitude)
-            %
-            % ENU: N x 3, one point per ROW: [east north up]. An input with
-            % three rows and another number of columns (3 x N, one point per
-            % column) is turned to N x 3 automatically. EXACTLY THREE POINTS
-            % (3 x 3) fit both shapes and are always read as one point per
-            % row. If your points are in columns, turn them yourself, which
-            % is right for any number of points:
-            %   LLA = gps_object.ENU2WGSLLA(ENU')
-            % This is needed for the output of WGSXYZ2ENU, which has one
-            % point per column.
-            %
-            % LLA: N x 3, one point per row
-
-            if nargin == 2
-
-                ref_latitude = obj.reference_latitude;
-                ref_longitude = obj.reference_longitude;
-                ref_altitude = obj.reference_altitude;
-            else
-                ref_latitude = varargin{1};
-                ref_longitude = varargin{2};
-                ref_altitude = varargin{3};
-            end
-            
-            % Disambiguation - added 2023_06_28
-            % Check if matrix is in the correct orientation
-            % A 3 x 3 input fits both shapes: it is read as N x 3, one
-            % point per row, the shape that WGSLLA2ENU gives (2026_12_27)
-            if size(ENU,1)==3 && size(ENU,2)~=3
-                ENU = ENU';
-            end
-            
-            %
-            %         function LLA = ENU2WGSLLA(obj, ENU, reference_latitude, reference_longitude, reference_altitude)
-            %
-            %             if nargin == 2
-            %
-            %                 reference_latitude = obj.reference_latitude;
-            %                 reference_longitude = obj.reference_longitude;
-            %                 reference_altitude = obj.reference_altitude;
-            %
-            %             end
-            
-            LLA = zeros(length(ENU(:,1)),3);   % Disambiguation - added 2023_04_14
-            for i = 1:length(ENU(:,1))         % Disambiguation - added 2023_04_14
-                
-                %XYZ = ENU2WGSXYZ(obj, ENU(:,i), reference_latitude, reference_longitude, reference_altitude);
-                XYZ = ENU2WGSXYZ(obj, ENU(i,:), ref_latitude, ref_longitude, ref_altitude);
-                %LLA(:,i) = WGSXYZ2LLA(obj, XYZ);
-                LLA(i,:) = WGSXYZ2LLA(obj, XYZ);
-                
-            end
-            
-        end
-        
     end
     
 end

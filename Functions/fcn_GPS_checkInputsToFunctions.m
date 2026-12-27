@@ -73,6 +73,7 @@ function fcn_GPS_checkInputsToFunctions(...
 % - IVSG template v1.10: input checks and debugging can be switched from
 %   % outside, with MATLABFLAG_GPS_FLAG_CHECK_INPUTS and
 %   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
+% - For three LLA points out of range, the error adds that they may be in columns
 
 % TO-DO:
 % - (none)
@@ -150,7 +151,12 @@ if strcmpi(variable_type_string,'path_LLA')
     % Check the domain of inputs (latitude and longitude)
     if (any(-90.0 > variable(:,1)) || any(90.0 < variable(:,1)) || ...
             any(-180.0 > variable(:,2)) || any(180.0 < variable(:,2)))
-        error('The %s input is out of range', variable_name);
+        hint = '';
+        if isequal(size(variable),[3 3])
+            hint = ['. With exactly three points, this can mean that they were given in columns: ' ...
+                'give one point per row, [latitude longitude altitude]'];
+        end
+        error('The %s input is out of range%s', variable_name, hint);
     end
 end
 

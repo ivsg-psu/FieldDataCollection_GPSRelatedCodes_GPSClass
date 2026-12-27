@@ -8,6 +8,13 @@ function path_XYZ = fcn_GPS_lla2xyz(path_LLA, varargin)
 %
 % INPUTS:
 %   path_LLA: a path(s) as Nx3 vector in Geodetic coordinate system
+%       Give N x 3, ONE POINT PER ROW. 3 x N works too, with the warning
+%       GPS:points:notNx3. EXACTLY THREE POINTS (3 x 3) are always read
+%       as one point per row: their size cannot show a mistake.
+%       Latitude and longitude in degrees, altitude in meters. An altitude
+%       outside -500 to 15000 m brings the warning
+%       GPS:points:outsideLimits. A latitude outside -90 to 90 or a
+%       longitude outside -180 to 180 degrees is an error.
 %   varargin: figure number for debugging or plotting
 %
 % OUTPUTS:
@@ -34,6 +41,9 @@ function path_XYZ = fcn_GPS_lla2xyz(path_LLA, varargin)
 % - IVSG template v1.10: input checks and debugging can be switched from
 %   % outside, with MATLABFLAG_GPS_FLAG_CHECK_INPUTS and
 %   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
+% - Points are N x 3, one per row. 3 x N now works, with a warning; 3 x 3 is
+%   % always one point per row
+% - Warns when a point or a base station is outside the limits
 
 % TO-DO:
 % - (none)
@@ -73,8 +83,14 @@ if flag_check_inputs
     if 1 > nargin || 2 < nargin
         error('Incorrect number of input arguments.')
     end
-    
+end
+
+% One point per row (3 x N is turned, with a warning)
+path_LLA = fcn_GPS_arrangePoints(path_LLA, 'fcn_GPS_lla2xyz');
+
+if flag_check_inputs
     fcn_GPS_checkInputsToFunctions(path_LLA, 'path_LLA')
+    fcn_GPS_checkLimitsLLA(path_LLA, 'fcn_GPS_lla2xyz')
 end
 
 %% Check for variable argument inputs (varargin)

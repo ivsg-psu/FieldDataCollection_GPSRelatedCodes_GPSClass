@@ -109,6 +109,105 @@ pathLLABack = gpsObject.ENU2WGSLLA(pathENU');
 assert(max(abs(pathLLABack(:,1:2) - pathLLA(:,1:2)), [], 'all') < 1e-10) % degrees
 assert(max(abs(pathLLABack(:,3)   - pathLLA(:,3))) < 1e-6)               % meters
 
+%% TEST case 20008: every method follows the layout rule, for 1 to 4 points
+% Points are N x 3, one per row. 3 x N still works, with a warning. 3 x 3 is
+% always read as one point per row.
+gpsObject = GPS(40.7934, -77.8600, 351.7392);
+fourLLA = [40.80 -77.85 350; 40.81 -77.86 360; 40.82 -77.87 370; 40.83 -77.88 380];
+fourXYZ = fcn_GPS_lla2xyz(fourLLA);
+fourENU = fcn_GPS_lla2enu(fourLLA, [40.7934, -77.8600, 351.7392]);
+% The method, its input, the right answer, and how the output is laid out
+methodsToTest = {
+    @(points) gpsObject.ENU2WGSLLA(points), fourENU, fourLLA, 'rows';
+    @(points) gpsObject.ENU2WGSXYZ(points), fourENU, fourXYZ, 'columns';
+    @(points) gpsObject.WGSXYZ2ENU(points), fourXYZ, fourENU, 'columns';
+    @(points) gpsObject.WGSXYZ2LLA(points), fourXYZ, fourLLA, 'rows, but one point as a column'};
+for ithMethod = 1:size(methodsToTest,1)
+    convert = methodsToTest{ithMethod,1};
+    for numPoints = 1:4
+        inRows   = methodsToTest{ithMethod,2}(1:numPoints,:);
+        expected = methodsToTest{ithMethod,3}(1:numPoints,:);
+        if strcmp(methodsToTest{ithMethod,4},'columns') || (4==ithMethod && 1==numPoints)
+            expected = expected';
+        end
+        lastwarn('','');
+        actual = convert(inRows);
+        [~,warningID] = lastwarn;
+        assert(isempty(warningID), 'Method %d, %d points in rows: warning %s', ithMethod, numPoints, warningID)
+        assert(isequal(size(actual), size(expected)))
+        assert(max(abs(actual - expected),[],'all') < 1e-6, 'Method %d, %d points: wrong answer', ithMethod, numPoints)
+        if 3~=numPoints
+            lastwarn('','');
+            assert(isequal(convert(inRows'), actual)) % the same answer, in the same layout
+            [~,warningID] = lastwarn;
+            assert(strcmp(warningID,'GPS:points:notNx3'))
+        end
+    end
+end
+
+%% TEST case 20009: WGSLLA2ENU, whose points come as three lists
+gpsObject = GPS(40.7934, -77.8600, 351.7392);
+fourLLA = [40.80 -77.85 350; 40.81 -77.86 360; 40.82 -77.87 370; 40.83 -77.88 380];
+for numPoints = 1:4
+    LLA = fourLLA(1:numPoints,:);
+    lastwarn('','');
+    actual = gpsObject.WGSLLA2ENU(LLA(:,1), LLA(:,2), LLA(:,3)); % columns: one point per row
+    [~,warningID] = lastwarn;
+    assert(isempty(warningID))
+    assert(max(abs(actual - fcn_GPS_lla2enu(LLA, [40.7934, -77.8600, 351.7392])),[],'all') < 1e-6)
+    if numPoints>1
+        lastwarn('','');
+        assert(isequal(gpsObject.WGSLLA2ENU(LLA(:,1)', LLA(:,2)', LLA(:,3)'), actual))
+        [~,warningID] = lastwarn;
+        assert(strcmp(warningID,'GPS:points:notNx3'))
+    end
+end
+
+%% TEST case 20010: LLA limits, from both sides, and one warning per call
+gpsObject = GPS(40, -77, 300);
+inside  = [90 0 0; -90 0 0; 0 180 0; 0 -180 0; 0 0 15000; 0 0 -500];
+outside = [0 180.001 0; 0 360 0; 0 0 15000.1; 0 0 -500.1];
+for ithPoint = 1:size(inside,1)
+    lastwarn('','');
+    gpsObject.WGSLLA2XYZ(inside(ithPoint,1), inside(ithPoint,2), inside(ithPoint,3));
+    gpsObject.WGSLLA2ENU(inside(ithPoint,1), inside(ithPoint,2), inside(ithPoint,3));
+    [~,warningID] = lastwarn;
+    assert(isempty(warningID), 'Point %d is inside the limits', ithPoint)
+end
+for ithPoint = 1:size(outside,1)
+    lastwarn('','');
+    gpsObject.WGSLLA2XYZ(outside(ithPoint,1), outside(ithPoint,2), outside(ithPoint,3));
+    [~,warningID] = lastwarn;
+    assert(strcmp(warningID,'GPS:points:outsideLimits'), 'Point %d is outside the limits', ithPoint)
+end
+printed = evalc('gpsObject.WGSLLA2ENU([40;40;40], [-77;-77;-77], [16000;17000;18000]);');
+assert(isscalar(strfind(printed,'Warning'))) % one for the call, not one for each point
+
+%% TEST case 20011: impossible latitudes and longitudes still stop with an error
+gpsObject = GPS(40, -77, 300);
+for badPoint = {[90.001 0], [-90.001 0], [0 360.001], [0 -180.001]}
+    message = '';
+    try
+        gpsObject.WGSLLA2XYZ(badPoint{1}(1), badPoint{1}(2), 0);
+    catch ME
+        message = ME.message;
+    end
+    assert(contains(message,'out of range'))
+end
+
+%% TEST case 20012: a base station outside the limits brings a warning
+lastwarn('','');
+gpsObject = GPS(40, -77, 20000);
+[~,warningID] = lastwarn;
+assert(strcmp(warningID,'GPS:points:outsideLimits'))
+lastwarn('','');
+gpsObject.ENU2WGSLLA([1 2 3]); % said once, when the object was made
+[~,warningID] = lastwarn;
+assert(isempty(warningID))
+gpsObject.ENU2WGSLLA([1 2 3], 40, -77, 20000);
+[~,warningID] = lastwarn;
+assert(strcmp(warningID,'GPS:points:outsideLimits'))
+
 %% Fast Mode Tests
 % (none: there is no fast mode here)
 
@@ -133,7 +232,7 @@ gpsObject = GPS(0, 0, 0);
 for heightInKm = [10 400 20000 36000 400000]
     for latitude = [0 1 40 75 90 -1 -40]
         expectedPoint = [latitude; -77; heightInKm*1000];
-        actualPoint   = gpsObject.WGSXYZ2LLA(gpsObject.WGSLLA2XYZ(latitude, -77, heightInKm*1000));
+        actualPoint   = gpsObject.WGSXYZ2LLA(fcn_GPS_lla2xyz([latitude, -77, heightInKm*1000]));
         assert(max(abs(actualPoint(1:2) - expectedPoint(1:2))) < 1e-9) % degrees
         assert(abs(actualPoint(3) - expectedPoint(3)) < 1e-5)          % meters
     end

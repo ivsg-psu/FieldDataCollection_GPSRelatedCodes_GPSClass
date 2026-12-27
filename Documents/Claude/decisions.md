@@ -58,3 +58,7 @@ Later the same morning, also by click: "Yes, update it" (`CLAUDE.md` after the t
 "For GPS, there's still some functions that don't follow the template format: fcn_GPS_<name>. There's 2 of them: fcn_compareCSConversion and fcn_setFigureFormat. These are simple name changes and can start now."
 State then: both were already renamed in commit 5a72c99, and the files with the old names are the wrappers of D009. They stay, unless Sean says otherwise.
 Affects: W014, style_exceptions.md.
+
+## D011 · 2026-12-27 10:58 ET · Sean Brennan, in the Kit's chat, passed on by the Kit
+"The bug it found with 3 points is a real one, and Sean has hit it before. A big issue is that there is mixed formatting of inputs, for example allowing 3xN versus Nx3. Sean (and MATLAB defaults) prefer Nx3 formatting. Sean's suggestion is to enforce this, consistently, throughout GPS and throw warnings, but not errors, to anyone still using 3xN. The real problem arises in situations where N=3, causing the 3-point problem found here. The best and probably only way to avoid this is to disambiguate this with clear consistency and documentation in the headers. Another check would be to look for out-of-bounds data entries such as LLA data where lat or lon is outside the (-180 to 180 deg) long range, and (-90 to 90deg) range for lat, and (-500 to 15000meters) range for altitude."
+Affects: W015, every method and function that takes points; confirms D006.

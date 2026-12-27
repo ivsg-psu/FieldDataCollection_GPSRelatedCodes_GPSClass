@@ -57,6 +57,7 @@ IVSG template: README v1.1 (2026-12-12)
     </li>
     <li><a href="#usage">Usage</a></li>
 	    <ul>
+	    <li><a href="#how-to-give-points">How to give points</a></li>
 	    <li><a href="#examples">Examples</li>
 	    </ul>
     <li><a href="#comparing-coordinate-system-conversion-algorithms">Comparing coordinate system conversion algorithms</a></li>
@@ -142,6 +143,14 @@ This repo needs no other library: its list of libraries, dependencies.json, is e
 <ul>
 	<li>
     fcn_GPS_checkInputsToFunctions.m : Checks the variable types commonly used in the GPS class to ensure that they are correctly formed.
+    <br>
+  </li> 
+	<li>
+    fcn_GPS_arrangePoints.m : Turns points given one per column (3 x N) to one per row, with a warning.
+    <br>
+  </li> 
+	<li>
+    fcn_GPS_checkLimitsLLA.m : Warns when latitude, longitude or altitude is outside the usual limits.
     <br>
   </li> 
 	<li>
@@ -330,6 +339,25 @@ The results are below:
 Additional screenshots, code examples and demos work well in this space. You may
 also link to more resources. -->
 
+### How to give points
+
+**Points are N x 3: one point per row.** This holds for the class and for all functions.
+
+* **3 x N (one point per column) still works, with a warning** (`GPS:points:notNx3`). Please turn such points yourself: write `points'` in place of `points`.
+* **Exactly three points (3 x 3) are always read as one point per row.** Their size cannot show a mistake: three points given one per column are converted wrongly, mostly without a warning. So always give one point per row.
+* **Two methods of the class give their result one point per column:** `WGSXYZ2ENU` and `ENU2WGSXYZ` give 3 x N. Turn it before you pass it on: `ENU = gps_object.WGSXYZ2ENU(XYZ)';`. For one point, `WGSLLA2XYZ` and `WGSXYZ2LLA` give a 3 x 1 column. Everything else gives N x 3.
+
+**Latitude, longitude and altitude are checked** when you give them:
+
+| | Warning (`GPS:points:outsideLimits`) | Error |
+|---|---|---|
+| Latitude | | outside -90 to 90 degrees |
+| Longitude, class | 180 to 360 degrees | outside -180 to 360 degrees |
+| Longitude, functions | | outside -180 to 180 degrees |
+| Altitude | outside -500 to 15000 meters | |
+
+After a warning, the points are still converted. To switch a warning off, for example the altitude warning for satellites: `warning('off','GPS:points:outsideLimits')`.
+
 ### Examples
 
 1. Run the main script to set up the workspace and open the menu of demos:
@@ -339,7 +367,7 @@ also link to more resources. -->
    ```
     The first demo shows the main class of this code, GPS.m: it converts a path at the test track from LLA to ENU and back.
 
-2. Convert points with the class. Give one point per row:
+2. Convert points with the class. Give one point per row (see [How to give points](#how-to-give-points)):
 
    ```matlab
    gps_object = GPS(40.86368573, -77.83592832, 344.189);     % base station: latitude (deg), longitude (deg), altitude (m)
@@ -361,27 +389,32 @@ Releases are listed newest first.
 
 ### GPSClass_v2026_12_27
 
-Corrects two conversions of the GPS class, for exactly three points and for points at satellite heights; adds demos and tests that compare values; and brings the repo to the IVSG template v1.10.
+Corrects the GPS class for exactly three points, for several points at once and for points at satellite heights; reads points the same way everywhere, one per row; adds demos and tests that compare values; and brings the repo to the IVSG template v1.10.
 
 **Fixed**
 
 * **Three points at once:** `ENU2WGSLLA` converted exactly three points, given one per row, wrongly and without an error. In our test the result was off by up to 0.0059 degrees, several hundred meters.
 * **Satellite heights:** `WGSXYZ2LLA`, and `ENU2WGSLLA` which uses it, never finished for some points far above the ground, for example at 20,000 km near the equator. They now give the right answer up to the distance of the moon, and an error instead of an endless loop if there is no answer.
+* **Several points in `WGSXYZ2LLA`:** with two or more points it gave one wrong answer, without an error. It now converts them all.
+* **One point as a column in `WGSXYZ2ENU`:** it gave a wrong 3 x 3 table, without an error. It now gives the right answer.
 * **Comparison figures:** the comparison function multiplied altitude errors, already in meters, by the meters in a degree. The figures in this README are new.
 * **README:** the clone address, links, dependencies and folder list are corrected.
 
 **What's new**
 
+* **One layout for points:** every method and function takes N x 3, one point per row. 3 x N works everywhere too, with a warning that says what to change. See [How to give points](#how-to-give-points).
+* **Limits:** a longitude above 180 degrees (class) or an altitude outside -500 to 15000 meters brings a warning. The points are still converted.
 * **Demos:** `script_demo_GPS` opens a menu of three demos that play as panels, each with an explanation file in Documents.
 * **No libraries to install:** the code runs without DebugTools and without an internet connection.
 * **Tests:** `script_test_GPS` tests the class, and every function has a test that compares values.
-* **One point as a column:** `ENU2WGSLLA` also accepts one point as a 3 x 1 column.
 
 **What may break**
 
 * **Exactly three points, one per column:** a 3 x 3 input fits both shapes. `ENU2WGSLLA` now always reads it as one point per **row**, `[east north up]`. If your points are in columns, for example straight from `WGSXYZ2ENU`, turn them yourself. This is right for any number of points in columns:
   * before: `LLA = gps_object.ENU2WGSLLA(ENU);`
   * now: `LLA = gps_object.ENU2WGSLLA(ENU');`
+* **New warnings:** code that gives points one per column, or points outside the limits, now prints warnings. The answers are the same. Each warning has a name, so you can switch it off: `GPS:points:notNx3` and `GPS:points:outsideLimits`.
+* **Several points in `WGSXYZ2LLA`:** the result is now N x 3, one point per row. For one point it is still 3 x 1.
 * **An error where a call used to hang:** `WGSXYZ2LLA` and `ENU2WGSLLA` used to run forever for some points. Up to the distance of the moon they now give the answer. For points very much farther away they may stop with the error `GPS:WGSXYZ2LLA:didNotSettle`, so code that converts such points must be ready for it.
 * **Main script:** `script_test_GPSclass` is now `script_demo_GPS`. The comparison script in the root folder is now the demo `script_demo_GPS_compareMethods`.
 * **Two functions have new names:** `fcn_GPS_compareCSConversion` (was `fcn_compareCSConversion`) and `fcn_GPS_setFigureFormat` (was `fcn_setFigureFormat`). The old names still work, with a warning that says what to write instead.

@@ -8,6 +8,9 @@ function path_LLA = fcn_GPS_xyz2lla(path_XYZ, varargin)
 %
 % INPUTS:
 %   path_XYZ: a path(s) as Nx3 vector in ECEF coordinate system
+%       Give N x 3, ONE POINT PER ROW. 3 x N works too, with the warning
+%       GPS:points:notNx3. EXACTLY THREE POINTS (3 x 3) are always read
+%       as one point per row: their size cannot show a mistake.
 %
 % OUTPUTS:
 %   path_LLA: a path(s) as Nx3 vector in Geodetic coordinate system
@@ -35,6 +38,8 @@ function path_LLA = fcn_GPS_xyz2lla(path_XYZ, varargin)
 % - IVSG template v1.10: input checks and debugging can be switched from
 %   % outside, with MATLABFLAG_GPS_FLAG_CHECK_INPUTS and
 %   % MATLABFLAG_GPS_FLAG_DO_DEBUG. No change to inputs, outputs or results
+% - Points are N x 3, one per row. 3 x N now works, with a warning; 3 x 3 is
+%   % always one point per row
 
 % TO-DO:
 % - (none)
@@ -74,7 +79,12 @@ if flag_check_inputs == 1
     if  1 > nargin || 2 < nargin
         error('Incorrect number of input arguments.')
     end
-    
+end
+
+% One point per row (3 x N is turned, with a warning)
+path_XYZ = fcn_GPS_arrangePoints(path_XYZ, 'fcn_GPS_xyz2lla');
+
+if flag_check_inputs
     fcn_GPS_checkInputsToFunctions(path_XYZ, 'path_ECEF')
 end
 

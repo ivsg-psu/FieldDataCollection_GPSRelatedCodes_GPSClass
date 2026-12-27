@@ -19,6 +19,8 @@ function pathResult = fcn_GPS_compareCSConversion(convertMode,pathInput,referenc
 
 % pathInput:  a path(s) as Nx3 vector defined in the input coordinate
 % system
+% (one point per ROW; 3 x N works too, with a warning; 3 x 3 is always read
+% as one point per row)
 
 % referenceLLA: the base station, [latitude longitude altitude], in degrees
 % and meters
@@ -64,6 +66,7 @@ function pathResult = fcn_GPS_compareCSConversion(convertMode,pathInput,referenc
 %   % * Every plotting call names its figure or axes
 %   % * Added the optional input figNum: -1 for no figures and no files
 %   % * Added the standard debug flags and input checks (IVSG template)
+%   % * Points are N x 3, one per row; 3 x N works, with a warning
 
 % TO-DO:
 % - (none)
@@ -98,6 +101,15 @@ if flag_check_inputs
             'convertMode must be one of enu2lla, enu2xyz, lla2enu, lla2xyz, xyz2enu or xyz2lla.');
     end
 end
+
+% One point per row (3 x N is turned, with a warning)
+pathInput = fcn_GPS_arrangePoints(pathInput, 'fcn_GPS_compareCSConversion');
+% The limits are checked here once, then not again for every point below
+if flag_check_inputs && startsWith(convertMode,'lla')
+    fcn_GPS_checkLimitsLLA(pathInput, 'fcn_GPS_compareCSConversion');
+end
+warningState = warning('off','GPS:points:outsideLimits');
+restoreWarning = onCleanup(@() warning(warningState));
 
 gpsObj = GPSObject;
 %% LLA TO XYZ

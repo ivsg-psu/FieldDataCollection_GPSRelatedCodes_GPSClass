@@ -130,7 +130,7 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-The class and the conversion functions need no other library. The main script, script_test_GPSclass.m, installs [DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) by itself and uses it to set the MATLAB path. The comparison script, script_test_fcn_compareCSConcersion.m, also calls MATLAB's own conversion functions (for example lla2ecef, enu2ecef and wgs84Ellipsoid), which come with MATLAB toolboxes.
+The class and the conversion functions need no other library. The main script, script_test_GPSclass.m, installs [DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) by itself and uses it to set the MATLAB path. The comparison script, script_test_fcn_compareCSConcersion.m, also calls MATLAB's own conversion functions (for example lla2ecef, enu2ecef and wgs84Ellipsoid), which come with MATLAB toolboxes, among them the Aerospace Toolbox and the Mapping Toolbox.
 
 <!-- FUNCTION DEFINITIONS -->
 ### Functions
@@ -261,7 +261,7 @@ The results are below:
     <img src=".\Images\enu2lla-Difference between GPS class and Standalone.png" width="640" height="350">
 </ul>
 
-*Converting the error from LLA to meters as equivalent, the results are below*
+*The figures above show latitude and longitude only, in degrees. The figures below show all three errors in meters: a degree of latitude counts as 111,111 meters, a degree of longitude as that times the cosine of the latitude, and altitude is already in meters.*
 <ul>
 	<li>
     <img src=".\Images\enu2lla-Difference between GPS class and MATLAB built-in-In meters equivalent.png" width="640" height="350">
@@ -299,7 +299,7 @@ The results are below:
     <img src=".\Images\xyz2lla-Difference between GPS class and Standalone.png" width="640" height="350">  
 </ul>
 
-*Converting the error from LLA to meters as equivalent, the results are below*
+*The figures above show latitude and longitude only, in degrees. The figures below show all three errors in meters: a degree of latitude counts as 111,111 meters, a degree of longitude as that times the cosine of the latitude, and altitude is already in meters.*
 <ul>
 	<li>
     <img src=".\Images\xyz2lla-Difference between GPS class and MATLAB built-in-In meters equivalent.png" width="640" height="350">

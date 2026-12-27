@@ -38,3 +38,8 @@ Affects: W009, every change to Functions/.
 A 3 x 3 input to `ENU2WGSLLA` is read as three points, one per row.
 Why: 3 x 3 fits both shapes; one point per row is the documented shape and the one `WGSLLA2ENU` gives. Cost: exactly three points given on their side (for example straight from `WGSXYZ2ENU`, which gives 3 x N) came out right before and now do not.
 Affects: B001, Functions/GPS.m, callers (asked in REQ_GPSClass_W009).
+
+## D007 · 2026-12-27 04:37 ET · Sean Brennan, passed on by the Kit's session (not in Sean's own words)
+The test track base station's altitude, 344.189 m, is in the WGS 84 datum.
+Why: a source for what `Functions/GPS.m` says (altitude above the WGS84 ellipsoid).
+Affects: nothing to change.

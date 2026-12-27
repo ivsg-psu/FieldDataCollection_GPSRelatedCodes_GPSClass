@@ -9,7 +9,8 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_GPS
 %   % * Wrote the script, with a case for the bug where ENU2WGSLLA turned
-%   %   three correct points on their side
+%   %   three correct points on their side, and one for the bug where
+%   %   WGSXYZ2LLA never finished at satellite heights
 
 % TO-DO:
 % - (none)
@@ -73,6 +74,36 @@ assert(isequal(size(actualLLA), [4 3]))
 assert(isequal(actualLLA, expectedLLA))
 assert(isequal(gpsObject.ENU2WGSLLA(pathENU(2,:)'), expectedLLA(2,:))) % one point as a column
 
+%% TEST case 20006: WGSXYZ2LLA always finishes, also where no exact answer exists
+% So far away that a double cannot hold the position to a micrometer: each
+% point must give the right direction, or an error that says why it cannot
+gpsObject = GPS(0, 0, 0);
+numAnswers = 0;
+numErrors  = 0;
+for ithPoint = 1:1000
+    latitude = -89 + 178*ithPoint/1001;           % degrees
+    distance = 10^(11 + mod(ithPoint, 7));        % meters
+    try
+        actualPoint = gpsObject.WGSXYZ2LLA(distance*[cosd(latitude), 0, sind(latitude)]);
+        assert(abs(actualPoint(1) - latitude) < 1e-3, 'Wrong latitude: %g, not %g', actualPoint(1), latitude)
+        numAnswers = numAnswers + 1;
+    catch ME
+        if ~strcmp(ME.identifier, 'GPS:WGSXYZ2LLA:didNotSettle')
+            rethrow(ME)
+        end
+        numErrors = numErrors + 1;
+    end
+end
+fprintf(1, 'Very far points: %d answers, %d errors that say why.\n', numAnswers, numErrors);
+
+%% TEST case 20007: three points straight from WGSXYZ2ENU, turned to rows by the caller
+pathLLA     = [40.80 -77.85 350; 40.81 -77.86 360; 40.82 -77.87 370];
+gpsObject   = GPS(40.7934, -77.8600, 351.7392);
+pathENU     = gpsObject.WGSXYZ2ENU(fcn_GPS_lla2xyz(pathLLA)); % 3 x N, one point per column
+pathLLABack = gpsObject.ENU2WGSLLA(pathENU');
+assert(max(abs(pathLLABack(:,1:2) - pathLLA(:,1:2)), [], 'all') < 1e-10) % degrees
+assert(max(abs(pathLLABack(:,3)   - pathLLA(:,3))) < 1e-6)               % meters
+
 %% BUG cases
 
 %% BUG case: ENU2WGSLLA turned exactly three correct points on their side
@@ -87,3 +118,15 @@ actualLLA   = gpsObject.ENU2WGSLLA(pathENU);
 largestErrorDegrees = max(abs(actualLLA(:,1:2) - expectedLLA(:,1:2)), [], 'all');
 fprintf(1, 'Three points in one call: largest difference from one at a time is %.3g degrees.\n', largestErrorDegrees);
 assert(isequal(actualLLA, expectedLLA))
+
+%% BUG case: WGSXYZ2LLA never finished at satellite heights
+% Up to the distance of the moon, at low, middle and high latitudes
+gpsObject = GPS(0, 0, 0);
+for heightInKm = [10 400 20000 36000 400000]
+    for latitude = [0 1 40 75 90 -1 -40]
+        expectedPoint = [latitude; -77; heightInKm*1000];
+        actualPoint   = gpsObject.WGSXYZ2LLA(gpsObject.WGSLLA2XYZ(latitude, -77, heightInKm*1000));
+        assert(max(abs(actualPoint(1:2) - expectedPoint(1:2))) < 1e-9) % degrees
+        assert(abs(actualPoint(3) - expectedPoint(3)) < 1e-5)          % meters
+    end
+end

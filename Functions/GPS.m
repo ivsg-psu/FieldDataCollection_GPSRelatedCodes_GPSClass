@@ -12,6 +12,10 @@ classdef GPS < handle
     %   %   on their side and converted wrongly
     %   %   A 3 x 3 input is now always read as one point per row
     %   % * One point given as a 3 x 1 column is now accepted
+    % - In WGSXYZ2LLA
+    %   % * Fixed bug where it never finished for some points at satellite
+    %   %   heights (altitude was missing from one derivative)
+    %   % * Gives an error, not an endless loop, if it finds no answer
 
        
     % Class properties and variables
@@ -216,7 +220,14 @@ classdef GPS < handle
                 %	is implemented as a 'while' instead of a 'do' to simplify
                 %	porting to MATLAB
 
-                while ((abs(rhoerror) > 1e-6) || (abs(zerror) > 1e-6)) 
+                num_rounds = 0;
+                while ((abs(rhoerror) > 1e-6) || (abs(zerror) > 1e-6))
+                    % From the ground to the moon it needs about 4 rounds
+                    num_rounds = num_rounds + 1;
+                    if num_rounds > 100
+                        error('GPS:WGSXYZ2LLA:didNotSettle', ...
+                            'WGSXYZ2LLA did not settle on an answer for XYZ = (%g, %g, %g) meters', XYZ(1), XYZ(2), XYZ(3));
+                    end
                     slat = sin(templat);
                     clat = cos(templat);
                     q = 1 - GPS.NAV_E2 * slat * slat;
@@ -234,7 +245,7 @@ classdef GPS < handle
 
                     aa = drdl * clat - (r_n + tempalt) * slat;
                     bb = clat;
-                    cc = (1 - GPS.NAV_E2) * (drdl * slat + r_n * clat);
+                    cc = (1 - GPS.NAV_E2) * (drdl * slat + r_n * clat) + tempalt * clat;
                     dd = slat;
 
                     %  Apply correction = inv(Jacobian)*errorvector
@@ -254,6 +265,25 @@ classdef GPS < handle
         end
 
         function LLA = ENU2WGSLLA(obj, ENU, varargin)
+            % ENU2WGSLLA converts east-north-up points (in meters) to
+            % latitude (degrees), longitude (degrees) and altitude (meters
+            % above the WGS84 ellipsoid).
+            %
+            % FORMAT:
+            %   LLA = gps_object.ENU2WGSLLA(ENU)
+            %   LLA = gps_object.ENU2WGSLLA(ENU, reference_latitude, reference_longitude, reference_altitude)
+            %
+            % ENU: N x 3, one point per ROW: [east north up]. An input with
+            % three rows and another number of columns (3 x N, one point per
+            % column) is turned to N x 3 automatically. EXACTLY THREE POINTS
+            % (3 x 3) fit both shapes and are always read as one point per
+            % row. If your points are in columns, turn them yourself, which
+            % is right for any number of points:
+            %   LLA = gps_object.ENU2WGSLLA(ENU')
+            % This is needed for the output of WGSXYZ2ENU, which has one
+            % point per column.
+            %
+            % LLA: N x 3, one point per row
 
             if nargin == 2
 

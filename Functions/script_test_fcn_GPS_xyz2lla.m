@@ -113,7 +113,7 @@ assert(max(abs(pathXYZBack - pathXYZ), [], 'all') < 1e-5) % meters
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-%% Check assertions for basic operations and function testing
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              _   _                 
 %      /\                     | | (_)                

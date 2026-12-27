@@ -53,7 +53,7 @@ fcn_GPS_checkInputsToFunctions(pathLLA, 'path_LLA');
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-%% Check assertions for basic operations and function testing
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              _   _                 
 %      /\                     | | (_)                

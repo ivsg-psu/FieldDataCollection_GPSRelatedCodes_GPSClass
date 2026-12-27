@@ -73,7 +73,7 @@ assert(abs(pointLLA(3) - 361.7392) < 1e-6)                   % meters
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-%% Check assertions for basic operations and function testing
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              _   _                 
 %      /\                     | | (_)                

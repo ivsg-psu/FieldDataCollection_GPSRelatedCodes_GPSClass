@@ -58,7 +58,7 @@ assert(strcmp(get(axesHandle,'FontName'), 'Times New Roman'))
 assert(strcmp(get(axesHandle,'GridLineStyle'), '-'))
 assert(strcmp(char(get(axesHandle,'XGrid')), 'on'))
 
-%% Check assertions for basic operations and function testing
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              _   _                 
 %      /\                     | | (_)                

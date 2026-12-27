@@ -64,7 +64,7 @@ assert(isequal(points, [1 2 3; 4 5 6]))
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-%% Check assertions for basic operations and function testing
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              _   _                 
 %      /\                     | | (_)                

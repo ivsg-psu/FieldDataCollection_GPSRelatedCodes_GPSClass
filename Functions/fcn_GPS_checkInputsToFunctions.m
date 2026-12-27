@@ -87,6 +87,7 @@ function fcn_GPS_checkInputsToFunctions(variable, variableTypeString)
 % TO-DO:
 % - (none)
 
+%% Debugging and Input checks
 flag_do_debug = 0; % Flag to debug the results
 flag_check_inputs = 1; % Flag to perform input checking
 

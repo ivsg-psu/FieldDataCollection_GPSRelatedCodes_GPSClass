@@ -88,7 +88,7 @@ assert(max(abs(pathLLABack(:,3) - pathLLA(:,3))) < 1e-6)                 % meter
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
-%% Check assertions for basic operations and function testing
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              _   _                 
 %      /\                     | | (_)                

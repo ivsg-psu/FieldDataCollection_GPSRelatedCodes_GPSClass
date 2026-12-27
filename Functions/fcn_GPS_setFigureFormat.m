@@ -40,6 +40,7 @@ function fcn_GPS_setFigureFormat(figureHandle)
 % - Added the optional input figureHandle, so it cannot change another
 %   % figure
 % - Added the standard debug flags and input checks (IVSG template)
+% - Added the section titles of the template that were missing
 
 % TO-DO:
 % - (none)
@@ -68,6 +69,18 @@ if flag_do_debug
     fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if isempty(figureHandle)
     figureHandle = gcf;
 end
@@ -101,6 +114,19 @@ set(axesHandle, 'FontName', 'Times New Roman', 'FontSize', 12, 'LineWidth', 1.5,
     'GridLineStyle', '-', 'GridColor', 'k', 'GridAlpha', 0.2);
 grid(axesHandle,'on');
 box(axesHandle,'on');
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% (no plot of its own: the result is the look of the figure it was given)
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

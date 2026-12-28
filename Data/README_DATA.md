@@ -17,6 +17,8 @@ The ENU file is measured from the base station at latitude 40.7934 degrees, long
 
 Where the path was recorded or made, and when, is not known: the files came into the repo without a note. (The files were in the Functions folder until release GPSClass_v2026_12_27.)
 
+One more file, sample_GPSObject_oldPropertyNames.mat, is only for the test script_test_GPS. It holds an object of the class GPS, with base station 10 degrees, 20 degrees, 30 m, saved on 2026-12-27 with the class as it was before its properties were renamed.
+
 ---
 
 ## Getting Started

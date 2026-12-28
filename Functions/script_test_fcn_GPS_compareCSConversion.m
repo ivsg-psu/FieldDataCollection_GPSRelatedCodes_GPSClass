@@ -15,6 +15,7 @@
 %   % * Wrote the script, with a case for the bug where altitude, already in
 %   %   meters, was multiplied by the meters in a degree
 % - Layout of IVSG template v1.10: section banners, figure numbers, titles
+% - Tests of the two forms of the figure number, and of fast mode
 
 % TO-DO:
 % - (none)
@@ -56,7 +57,7 @@ pathENU      = [0 0 0; 100 200 3; -500 40 10; 7 8 9];        % east, north, up (
 referenceLLA = [40.8623031194444, -77.8362636138889, 333.817]; % the base station (deg, deg, m)
 gpsObject    = GPS(referenceLLA(1), referenceLLA(2), referenceLLA(3));
 % The call, exactly as you would type it:
-pathResult = fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, -1); % -1: no figures
+pathResult = fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, FigNum=-1); % -1: no figures
 
 % For automatic testing only: check the results
 % Check variable types
@@ -135,6 +136,63 @@ assert(contains(message, 'convertMode must be one of'))
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+%% TEST case: FigNum=figNum and the older form give the same result and figures
+figNum = 20003;
+titleString = 'TEST case: FigNum=figNum and the older form give the same result and figures';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+close all
+referenceLLA = [40.8623031194444, -77.8362636138889, 333.817];
+gpsObject    = GPS(referenceLLA(1), referenceLLA(2), referenceLLA(3));
+pathENU      = [0 0 0; 100 200 3; -500 40 10; 7 8 9];
+expected = fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, FigNum=-1);
+
+startingFolder  = pwd;
+temporaryFolder = tempname;
+mkdir(temporaryFolder);
+cd(temporaryFolder);
+returnToStart = onCleanup(@() cd(startingFolder));
+% No figure number, both forms of one, and both forms of an empty one: each
+% call draws and saves three figures
+calls = {
+    @() fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject);
+    @() fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, 5);
+    @() fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, FigNum=5);
+    @() fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, []);
+    @() fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, FigNum=[])};
+for ith_call = 1:length(calls)
+    actual = calls{ith_call}();
+    assert(isequal(actual, expected))
+    assert(length(findall(groot,'Type','figure')) == 3)
+    assert(length(dir('*.png')) == 3)
+    close all
+    delete('*.png'); % only in the temporary folder made above
+end
+clear returnToStart % goes back to the starting folder
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: the figure number given in both forms at once is an error
+figNum = 20004;
+titleString = 'TEST case: the figure number given in both forms at once is an error';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+message = '';
+try
+    fcn_GPS_compareCSConversion('enu2xyz', [1 2 3], [40 -77 300], GPS(40, -77, 300), -1, FigNum=-1);
+catch ME
+    message = ME.message;
+end
+assert(contains(message, 'Give the figure number once'))
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -153,7 +211,48 @@ assert(~any(figHandles==figNum));
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% -1 (no figures, no files) is tested in DEMO case 10001 and TEST case 20001
+% (FigNum=[] draws the figures here, as no figure number does: TEST case 20003)
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+close all
+referenceLLA = [40.8623031194444, -77.8362636138889, 333.817];
+gpsObject    = GPS(referenceLLA(1), referenceLLA(2), referenceLLA(3));
+pathENU      = [0 0 0; 100 200 3; -500 40 10; 7 8 9];
+filesBefore  = length(dir('*.png'));
+withName  = fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, FigNum=-1);
+olderForm = fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, -1);
+assert(isequal(withName, olderForm))
+assert(isempty(findall(groot, 'Type', 'figure')))
+assert(length(dir('*.png')) == filesBefore)
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Compare speeds of normal mode and fast mode
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+figure(figNum); close(figNum);
+
+% (normal mode draws and saves figures, so it is not timed; fast mode only)
+Niterations  = 20;
+referenceLLA = [40.8623031194444, -77.8362636138889, 333.817];
+gpsObject    = GPS(referenceLLA(1), referenceLLA(2), referenceLLA(3));
+pathENU      = [0 0 0; 100 200 3; -500 40 10; 7 8 9];
+tic;
+for ith_test = 1:Niterations
+    fcn_GPS_compareCSConversion('enu2xyz', pathENU, referenceLLA, gpsObject, FigNum=-1);
+end
+fast_method = toc;
+fprintf(1,'Average time per call (ms): fast mode %.3f\n', 1000*fast_method/Niterations);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

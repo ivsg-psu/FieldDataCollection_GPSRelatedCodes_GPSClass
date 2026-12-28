@@ -10,6 +10,7 @@
 %       -- every case now checks its result with assert
 %       -- the cases that must give an error no longer stop the script
 % - Layout of IVSG template v1.10: section banners, figure numbers, titles
+% - Tests of the two forms of the figure number, and of fast mode
 
 % TO-DO:
 % - (none)
@@ -73,8 +74,8 @@ figHandle = figure(figNum); clf(figHandle);
 pathLLA = [40.7934, -77.8600, 351.7392;...
             40.52, -78.39, 355];
 % The call, exactly as you would type it:
-% (figNum is the figure to plot into; leave it out for no plot)
-pathXYZ = fcn_GPS_lla2xyz(pathLLA, figNum);
+% (FigNum is the figure to plot into; leave it out for no plot)
+pathXYZ = fcn_GPS_lla2xyz(pathLLA, FigNum=figNum);
 expectedXYZ = [1016990.6723, -4727731.8284, 4145310.3562;...
                 977196.6307, -4756316.1339, 4122279.0630];
 
@@ -96,8 +97,8 @@ figHandle = figure(figNum); clf(figHandle);
 
 pathLLA = readmatrix('sample_path_LLA_data.csv');
 % The call, exactly as you would type it:
-% (figNum is the figure to plot into; leave it out for no plot)
-pathXYZ = fcn_GPS_lla2xyz(pathLLA, figNum);
+% (FigNum is the figure to plot into; leave it out for no plot)
+pathXYZ = fcn_GPS_lla2xyz(pathLLA, FigNum=figNum);
 
 % For automatic testing only: check the results
 % Check variable types
@@ -161,6 +162,59 @@ fcn_INTERNAL_checkError(@() fcn_GPS_lla2xyz([40.7934, -187.8600, 351.7392]), 'ou
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+%% TEST case: FigNum=figNum and the older form give the same result and plot
+figNum = 20003;
+titleString = 'TEST case: FigNum=figNum and the older form give the same result and plot';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+pathLLA = [40.80 -77.85 350; 40.81 -77.86 360];
+resultNoFigure = fcn_GPS_lla2xyz(pathLLA);
+resultOlderForm = fcn_GPS_lla2xyz(pathLLA, figNum);
+numPlotsOlderForm = numel(findall(figHandle,'Type','line'));
+clf(figHandle);
+resultWithName = fcn_GPS_lla2xyz(pathLLA, FigNum=figNum);
+numPlotsWithName = numel(findall(figHandle,'Type','line'));
+assert(isequal(resultOlderForm, resultNoFigure))
+assert(isequal(resultWithName, resultNoFigure))
+assert(numPlotsOlderForm == 2) % before and after
+assert(numPlotsWithName == 2)
+
+% Make sure plot opened up
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% TEST case: the older form with [] opens a new figure, FigNum=[] opens none
+figNum = 20004;
+titleString = 'TEST case: the older form with [] opens a new figure, FigNum=[] opens none';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+close all
+pathLLA = [40.80 -77.85 350; 40.81 -77.86 360];
+fcn_GPS_lla2xyz(pathLLA, []);
+assert(isscalar(findall(groot,'Type','figure')))
+close all
+fcn_GPS_lla2xyz(pathLLA, FigNum=[]);
+assert(isempty(findall(groot,'Type','figure')))
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: the figure number given in both forms at once is an error
+figNum = 20005;
+titleString = 'TEST case: the figure number given in both forms at once is an error';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+pathLLA = [40.80 -77.85 350; 40.81 -77.86 360];
+fcn_INTERNAL_checkError(@() fcn_GPS_lla2xyz(pathLLA, 5, FigNum=5), 'Give the figure number once');
+fcn_INTERNAL_checkError(@() fcn_GPS_lla2xyz(pathLLA, [], FigNum=-1), 'Give the figure number once');
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -179,7 +233,61 @@ assert(~any(figHandles==figNum));
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none: there is no fast mode here)
+%% Basic example - NO FIGURE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); close(figNum);
+
+pathLLA = [40.80 -77.85 350; 40.81 -77.86 360];
+expected = fcn_GPS_lla2xyz(pathLLA);
+actual = fcn_GPS_lla2xyz(pathLLA, FigNum=[]);
+assert(isequal(actual, expected))
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+pathLLA = [40.80 -77.85 350; 40.81 -77.86 360];
+expected = fcn_GPS_lla2xyz(pathLLA);
+assert(isequal(fcn_GPS_lla2xyz(pathLLA, FigNum=-1), expected))
+assert(isequal(fcn_GPS_lla2xyz(pathLLA, -1), expected)) % the older form
+
+% Fast mode skips the input checks: NaN is an error without it
+assert(all(isnan(fcn_GPS_lla2xyz([NaN NaN NaN], FigNum=-1)), 'all'))
+fcn_INTERNAL_checkError(@() fcn_GPS_lla2xyz([NaN NaN NaN]), 'must be a path type');
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Compare speeds of normal mode and fast mode
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+figure(figNum); close(figNum);
+
+Niterations = 100;
+pathLLA = [40.80 -77.85 350; 40.81 -77.86 360];
+tic;
+for ith_test = 1:Niterations
+    fcn_GPS_lla2xyz(pathLLA, FigNum=[]);
+end
+slow_method = toc;
+tic;
+for ith_test = 1:Niterations
+    fcn_GPS_lla2xyz(pathLLA, FigNum=-1);
+end
+fast_method = toc;
+fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n', ...
+    1000*slow_method/Niterations, 1000*fast_method/Niterations);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

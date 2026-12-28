@@ -31,6 +31,7 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script; it takes the place of
 %   % script_test_fcn_compareCSConcersion
+% - Gives the figure number as FigNum=-1
 
 % TO-DO:
 %
@@ -88,12 +89,12 @@ conversions = {
 	'xyz2lla', pathXYZ, 'XYZ to LLA'};
 numConversions = size(conversions,1);
 
-% The largest difference of each pair of ways, in nanometers. The -1 asks
-% for no figures and no files.
+% The largest difference of each pair of ways, in nanometers. FigNum=-1
+% asks for no figures and no files.
 largestDifference = zeros(numConversions,3);
 for ith_conversion = 1:numConversions
 	comparison = fcn_GPS_compareCSConversion(conversions{ith_conversion,1}, conversions{ith_conversion,2}, ...
-		baseStationLLA, gpsObject, -1);
+		baseStationLLA, gpsObject, FigNum=-1);
 	theDifferences = {comparison.diffAg13, comparison.diffAg23, comparison.diffAg12};
 	for ith_pair = 1:3
 		thisDifference = theDifferences{ith_pair};

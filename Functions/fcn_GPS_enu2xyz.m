@@ -1,4 +1,4 @@
-function pathXYZ = fcn_GPS_enu2xyz(pathENU, referenceLLA, varargin)
+function pathXYZ = fcn_GPS_enu2xyz(pathENU, referenceLLA, figNum, options)
 % fcn_GPS_enu2xyz
 % Converts points from
 % east, north and up from a base station (ENU) to
@@ -8,7 +8,11 @@ function pathXYZ = fcn_GPS_enu2xyz(pathENU, referenceLLA, varargin)
 %
 % FORMAT:
 %
-%       pathXYZ = fcn_GPS_enu2xyz(pathENU, referenceLLA, (figNum))
+%       pathXYZ = fcn_GPS_enu2xyz(pathENU, referenceLLA, (FigNum=figNum))
+%
+%      The older form, with figNum as the last input and no name, is kept so
+%      that existing code goes on working. It will be removed in a later
+%      release: write FigNum=figNum in new code.
 %
 % INPUTS:
 %
@@ -22,10 +26,12 @@ function pathXYZ = fcn_GPS_enu2xyz(pathENU, referenceLLA, varargin)
 %      zero: [latitude longitude altitude], 1 x 3, in degrees, degrees and
 %      meters
 %
-%     (OPTIONAL INPUTS)
+%     (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      figNum: a figure number to plot the points into, before and after.
-%      Default is no plot.
+%      FigNum: a figure number to plot the points into, before and after.
+%      Default is [], no plot. If set to -1, skips the input checks and the
+%      debugging, and draws nothing, for speed. (In the older form, [] as
+%      the last input opens a new figure, as it always did.)
 %
 % OUTPUTS:
 %
@@ -66,20 +72,52 @@ function pathXYZ = fcn_GPS_enu2xyz(pathENU, referenceLLA, varargin)
 % - Layout of IVSG template v1.10: header, sections, and every plotting
 %   % call names its figure or axes. No change to inputs, outputs or results
 % - Names of variables in camelCase
+% - The figure number can be given as FigNum=figNum too, with -1 as fast
+%   % mode. The older form goes on working
 
 % TO-DO:
 % - (none)
 
 
+% Declare the inputs. This block only names them and sets the defaults; the
+% checks are below, where fast mode can skip them
+arguments
+    pathENU
+    referenceLLA
+    figNum = []         % the older form, kept for existing code
+    options.FigNum = [] % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
 %% Debugging and Input checks
 
-flag_do_debug = 0; % Flag to plot the results for debugging
-flag_check_inputs = 1; % Flag to perform input checking
-MATLABFLAG_GPS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_GPS_FLAG_CHECK_INPUTS");
-MATLABFLAG_GPS_FLAG_DO_DEBUG = getenv("MATLABFLAG_GPS_FLAG_DO_DEBUG");
-if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO_DEBUG)
-    flag_do_debug = str2double(MATLABFLAG_GPS_FLAG_DO_DEBUG);
-    flag_check_inputs = str2double(MATLABFLAG_GPS_FLAG_CHECK_INPUTS);
+% The figure number comes as FigNum=figNum or, in the older form, as the last
+% input. (nargin counts only the inputs without a name.)
+flagOlderForm = (3 == nargin);
+if ~isempty(options.FigNum)
+    if flagOlderForm
+        error('GPS:enu2xyz:figNumTwice', ...
+            'Give the figure number once: as FigNum=figNum, or as the last input, not both.');
+    end
+    figNum = options.FigNum;
+end
+
+% Check if flag_max_speed set. This occurs if the figure number is -1, which
+% is not a valid figure number.
+flag_max_speed = 0; % The default. This runs code with all error checking
+if isequal(figNum,-1)
+    flag_do_debug = 0; % Flag to plot the results for debugging
+    flag_check_inputs = 0; % Flag to perform input checking
+    flag_max_speed = 1;
+else
+    % Check to see if we are externally setting debug mode to be "on"
+    flag_do_debug = 0; % Flag to plot the results for debugging
+    flag_check_inputs = 1; % Flag to perform input checking
+    MATLABFLAG_GPS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_GPS_FLAG_CHECK_INPUTS");
+    MATLABFLAG_GPS_FLAG_DO_DEBUG = getenv("MATLABFLAG_GPS_FLAG_DO_DEBUG");
+    if ~isempty(MATLABFLAG_GPS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_GPS_FLAG_DO_DEBUG)
+        flag_do_debug = str2double(MATLABFLAG_GPS_FLAG_DO_DEBUG);
+        flag_check_inputs = str2double(MATLABFLAG_GPS_FLAG_CHECK_INPUTS);
+    end
 end
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
@@ -99,11 +137,6 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_check_inputs
-    % Are there the right number of inputs?
-    narginchk(2,3);
-end
-
 % One point per row (3 x N is turned, with a warning). Done also when the
 % checks are off, since the answer depends on it
 pathENU = fcn_GPS_arrangePoints(pathENU, 'fcn_GPS_enu2xyz');
@@ -116,12 +149,14 @@ end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if 3 == nargin
-    figNum = varargin{1};
-    flag_do_plots = 1;
-elseif flag_do_debug
-    figNum = []; % a new figure
-    flag_do_plots = 1;
+if (0==flag_max_speed) && (~isempty(figNum) || flagOlderForm || flag_do_debug)
+    flag_do_plots = 1; % if figNum is empty, into a new figure
+end
+
+% The conversions called below draw nothing; in fast mode they are fast too
+figNumInside = [];
+if flag_max_speed
+    figNumInside = -1;
 end
 
 %% Main code
@@ -164,7 +199,7 @@ diffXYZ = [ sum(rotationMatrix(1,:).*pathENU, 2), ...
             sum(rotationMatrix(2,:).*pathENU, 2), ...
             sum(rotationMatrix(3,:).*pathENU, 2) ];
 
-referenceXYZ = fcn_GPS_lla2xyz(referenceLLA); % Transform referenceLLA into ECEF coordinates
+referenceXYZ = fcn_GPS_lla2xyz(referenceLLA, FigNum=figNumInside); % Transform referenceLLA into ECEF coordinates
 pathXYZ      = diffXYZ + referenceXYZ; % Shift the origin from reference to center of earth
 
 %% Plot the results (for debugging)?

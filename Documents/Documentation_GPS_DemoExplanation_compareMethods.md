@@ -30,7 +30,7 @@ The three ways are written separately, so an error in one would show as a differ
 
 ```
 gpsObject  = GPS(baseStationLLA(1), baseStationLLA(2), baseStationLLA(3));
-comparison = fcn_GPS_compareCSConversion('lla2enu', pathLLA, baseStationLLA, gpsObject, -1);  % -1: no figures
+comparison = fcn_GPS_compareCSConversion('lla2enu', pathLLA, baseStationLLA, gpsObject, FigNum=-1);  % -1: no figures
 max(abs(comparison.diffAg13))   % class minus MATLAB, in meters
 ```
 

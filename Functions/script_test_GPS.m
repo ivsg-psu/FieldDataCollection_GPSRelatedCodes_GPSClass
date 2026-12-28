@@ -15,6 +15,8 @@
 %   %   WGSXYZ2LLA never finished at satellite heights
 % - Layout of IVSG template v1.10: section banners, figure numbers, titles
 % - Added the section "Functions follow", empty here
+% - Tests that the old property names are errors, and what happens to an
+%   % object from a file saved with them
 
 % TO-DO:
 % - (none)
@@ -368,7 +370,7 @@ for badPoint = {[90.001 0], [-90.001 0], [0 180.001], [0 -180.001], [40 282.16]}
     end
 end
 % A base station changed in the object itself is checked at the next use
-gpsObject.reference_longitude = 282.16;
+gpsObject.referenceLongitude = 282.16;
 message = '';
 try
     gpsObject.ENU2WGSLLA([1 2 3]);
@@ -447,6 +449,80 @@ assert(isempty(warningID))
 gpsObject.ENU2WGSLLA([1 2 3], 40, -77, 20000);
 [~,warningID] = lastwarn;
 assert(strcmp(warningID,'GPS:points:outsideLimits'))
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: the old property names are errors that name the property
+figNum = 20015;
+titleString = 'TEST case: the old property names are errors that name the property';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Reading and setting, one object and an object in a list
+for oldName = {'reference_latitude','reference_longitude','reference_altitude','A_EARTH','NAV_E2'}
+    for ithUse = 1:4
+        gpsObject = GPS(40, -77, 300);
+        twoObjects = [GPS(40, -77, 300), GPS(41, -78, 310)];
+        message = '';
+        try
+            switch ithUse
+                case 1, value = gpsObject.(oldName{1});
+                case 2, gpsObject.(oldName{1}) = 5;
+                case 3, value = twoObjects(2).(oldName{1});
+                case 4, twoObjects(2).(oldName{1}) = 5;
+            end
+        catch ME
+            message = ME.message;
+        end
+        assert(contains(message, oldName{1}), 'Use %d of %s was accepted', ithUse, oldName{1})
+    end
+end
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: an object keeps its base station when it is saved and loaded
+figNum = 20016;
+titleString = 'TEST case: an object keeps its base station when it is saved and loaded';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+gpsObject = GPS(10, 20, 30);
+fileName  = [tempname '.mat'];
+save(fileName, 'gpsObject');
+lastwarn('','');
+loaded = load(fileName);
+[~,warningID] = lastwarn;
+delete(fileName); % the temporary file made above
+assert(isempty(warningID))
+assert(isequal(loaded.gpsObject.ENU2WGSLLA([1 2 3]), gpsObject.ENU2WGSLLA([1 2 3])))
+assert(isequal([loaded.gpsObject.referenceLatitude, loaded.gpsObject.referenceLongitude, loaded.gpsObject.referenceAltitude], [10 20 30]))
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: an object from a file with the old names warns, and gives NaN
+figNum = 20017;
+titleString = 'TEST case: an object from a file with the old names warns, and gives NaN';
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% The file was saved with the class as it was before the names changed, with
+% base station (10, 20, 30). Without loadobj it came back, silently, with the
+% default base station
+lastwarn('','');
+loaded = load('sample_GPSObject_oldPropertyNames.mat');
+[~,warningID] = lastwarn;
+assert(strcmp(warningID,'GPS:loadobj:oldNames'))
+assert(isnan(loaded.gpsObject.referenceLatitude))
+assert(all(isnan(loaded.gpsObject.ENU2WGSLLA([1 2 3]))))
+assert(all(isnan(loaded.gpsObject.ENU2WGSXYZ([1 2 3]))))
+assert(all(isnan(loaded.gpsObject.WGSLLA2ENU(40, -77, 300))))
+assert(all(isnan(loaded.gpsObject.WGSXYZ2ENU([6378137 0 0]))))
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');

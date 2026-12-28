@@ -1,4 +1,4 @@
-function pathResult = fcn_GPS_compareCSConversion(convertMode, pathInput, referenceLLA, GPSObject, varargin)
+function pathResult = fcn_GPS_compareCSConversion(convertMode, pathInput, referenceLLA, GPSObject, figNum, options)
 % fcn_GPS_compareCSConversion
 % Does one conversion of points in three ways, and compares the answers:
 %   1: with the class GPS
@@ -8,7 +8,11 @@ function pathResult = fcn_GPS_compareCSConversion(convertMode, pathInput, refere
 % FORMAT:
 %
 %       pathResult = fcn_GPS_compareCSConversion(convertMode, pathInput, ...
-%           referenceLLA, GPSObject, (figNum))
+%           referenceLLA, GPSObject, (FigNum=figNum))
+%
+%      The older form, with figNum as the last input and no name, is kept so
+%      that existing code goes on working. It will be removed in a later
+%      release: write FigNum=figNum in new code.
 %
 % INPUTS:
 %
@@ -27,10 +31,11 @@ function pathResult = fcn_GPS_compareCSConversion(convertMode, pathInput, refere
 %
 %      GPSObject: an object of the class GPS
 %
-%     (OPTIONAL INPUTS)
+%     (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      figNum: -1 for no figures and no files, only the output, and no input
-%      checks. Any other value, or none, draws and saves the figures.
+%      FigNum: -1 for no figures and no files, only the output, and no input
+%      checks. Any other value, or none, draws and saves the figures, each in
+%      a new figure.
 %
 % OUTPUTS:
 %
@@ -78,17 +83,40 @@ function pathResult = fcn_GPS_compareCSConversion(convertMode, pathInput, refere
 %   % * Added the optional input figNum: -1 for no figures and no files
 %   % * Points are N x 3, one per row; 3 x N works, with a warning
 %   % * Layout of IVSG template v1.10
+%   % * figNum can be given as FigNum=figNum too. The older form goes on
+%   %   working
 
 % TO-DO:
 % - (none)
 
 
+% Declare the inputs. This block only names them and sets the defaults; the
+% checks are below, where fast mode can skip them
+arguments
+    convertMode
+    pathInput
+    referenceLLA
+    GPSObject
+    figNum = []         % the older form, kept for existing code
+    options.FigNum = [] % -1 for no figures and no files, only the output
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum input is given a
-% value of -1, which is not a valid figure number.
+% The figure number comes as FigNum=figNum or, in the older form, as the last
+% input. (nargin counts only the inputs without a name.)
+if ~isempty(options.FigNum)
+    if 5 == nargin
+        error('GPS:compareCSConversion:figNumTwice', ...
+            'Give the figure number once: as FigNum=figNum, or as the last input, not both.');
+    end
+    figNum = options.FigNum;
+end
+
+% Check if flag_max_speed set. This occurs if the figure number is -1, which
+% is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if ~isempty(varargin) && isequal(varargin{1},-1)
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -122,9 +150,6 @@ end
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
-    % Are there the right number of inputs?
-    narginchk(4,5);
-
     % Is it one of the six conversions?
     if ~any(strcmp(convertMode,{'enu2lla','enu2xyz','lla2enu','lla2xyz','xyz2enu','xyz2lla'}))
         error('GPS:compareCSConversion:badMode', ...

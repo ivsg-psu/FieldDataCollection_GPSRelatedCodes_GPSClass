@@ -83,3 +83,15 @@ Affects: W018, README.md, style_exceptions.md. Supersedes D009 for these two fil
 "Ah - this makes sense now. Sean's practice of handling deprecated codes (and wrappers for the same) is to explicitly move code into a DEPRCATED folder which is a subfolder within Functions. We should make this more explicit in Template (send a message), if it isn't there already. And for now, let's suggest that here to GPS that a DEPRECATED folder would be a good option. And please give GPS Sean's apologies about this confusion, but the unspoken convention and the mix-up in requests that resulted from that."
 So the two old names are back as wrappers that warn, with their tests, in `Functions/DEPRECATED/`, and will be removed in a later release.  ← Q013
 Affects: W018, README.md, style_exceptions.md. Supersedes D014.
+
+## D016 · 2026-12-27 15:54 ET · Sean Brennan, by click in the Kit's chat, passed on by the Kit
+"Accept both forms" (Kit Q402 A): the six conversions and `fcn_GPS_compareCSConversion` also take the figure number as `FigNum=`, with `FigNum=-1` as fast mode. The older form goes on working with the same results.  ← Q014 A
+Affects: W018.
+
+## D017 · 2026-12-27 15:56 ET · Sean Brennan, in the Kit's chat, passed on by the Kit
+Kit Q403, first "Yes, keep all three". What still holds: the class keeps the name `GPS` (with `script_test_GPS.m`), and five functions have no `FigNum` option (named in `style_exceptions.md`). At 15:57, on the class: "GPS repo contains a class-style function (GPS), that may require Template to better define. So GPS has some leeway in how to handle this, especially as this is the first repo to push this through the review process."  ← Q015
+Affects: W018, style_exceptions.md.
+
+## D018 · 2026-12-27, just before 16:00 ET · Sean Brennan, in the Kit's chat, passed on by the Kit
+"B, but with context: Sean wants all functions that use GPS to be checked, due to the 3 points error possibility. So now is absolutely the best time to rename properties for consistency." The public properties of the class, and the method inputs named after them, are camelCase from this release on. The old names are errors, not aliases, so that every caller is looked at.  ← Q015 (third part)
+Affects: W019, README.md. Replaces, for the property names, the first answer in D017 and the "in use" rule of D005.

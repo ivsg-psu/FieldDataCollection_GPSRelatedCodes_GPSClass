@@ -1,9 +1,37 @@
 classdef GPS < handle
-    % GPS converts points between three coordinate systems:
+    % GPS
+    % A class that converts points between three coordinate systems:
     %   LLA: latitude (degrees), longitude (degrees), altitude (meters above
     %        the WGS84 ellipsoid)
     %   ENU: east, north, up (meters) from a base station
     %   XYZ: earth-centered coordinates, also called ECEF (meters)
+    %
+    % FORMAT:
+    %
+    %   gpsObject = GPS
+    %   gpsObject = GPS(referenceLatitude, referenceLongitude, referenceAltitude)
+    %
+    % INPUTS:
+    %
+    %   referenceLatitude, referenceLongitude, referenceAltitude: the base
+    %   station, where east, north and up are zero, in degrees, degrees and
+    %   meters. Without inputs: the test track's base station.
+    %
+    % PROPERTIES:
+    %
+    %   referenceLatitude, referenceLongitude, referenceAltitude: the base
+    %   station. Up to release GPSClass_v2023_06_29 their names were
+    %   reference_latitude, reference_longitude and reference_altitude. The
+    %   old names stop with an error. An object from a file saved with the old
+    %   names comes back with a warning and a base station of NaN: make it
+    %   again.
+    %   aEarth, flattening, navE2 (constants): the WGS84 ellipsoid: its
+    %   radius at the equator (meters), its flattening, and the square of
+    %   its first eccentricity
+    %
+    % METHODS (for the inputs of one: help GPS.<name>):
+    %
+    %   WGSLLA2ENU, WGSLLA2XYZ, WGSXYZ2ENU, WGSXYZ2LLA, ENU2WGSXYZ, ENU2WGSLLA
     %
     % HOW TO GIVE POINTS: N x 3, ONE POINT PER ROW, for example
     %   [east1 north1 up1; east2 north2 up2]
@@ -32,7 +60,23 @@ classdef GPS < handle
     % For satellites, switch that warning off with
     %   warning('off','GPS:points:outsideLimits')
     %
+    % DEPENDENCIES:
+    %
+    %   (none: the class works alone, without the other files)
+    %
+    % EXAMPLES:
+    %
+    %   See the script: script_test_GPS
+    %
+    % This class was written on 2021_12_14 or before (its first commit in this
+    % repo) by the Intelligent Vehicles and Systems Group
+    % Questions or comments? sbrennan@psu.edu
+    %
+    % IVSG template: none for a class yet. This file has the header, the
+    % history and the ends of functions as in function v1.2 (2026-12-16)
+
     % REVISION HISTORY:
+    %
     % 2023_04_14 - sbrennan@psu.edu
     % - added check for GPS conversions    
     % - disambiguated length for vectors to ensure row operations
@@ -59,58 +103,74 @@ classdef GPS < handle
     %   % * A longitude of 180 to 360 is now an error too. Warns when an
     %   %   altitude is outside -500 to 15000 m
     %   % * Warns when three XYZ points seem to be in columns
-    %
+    % - Public properties renamed to camelCase, and the inputs named after them
+    %   % * reference_latitude, reference_longitude and reference_altitude are
+    %   %   now referenceLatitude, referenceLongitude and referenceAltitude
+    %   % * A_EARTH is now aEarth, NAV_E2 is now navE2
+    %   % * An object saved with the old names comes back with a warning and
+    %   %   a base station of NaN (loadobj), not with the default one
+    % - Header as in IVSG template v1.10, where it fits a class
+
     % TO-DO:
     % - (none)
 
-       
     % Class properties and variables
     properties
         
         % General parameters
         % Test track base station - calibration from 03/17/2023        
-        reference_latitude = 40.86368573;
-        reference_longitude = -77.83592832;
-        reference_altitude = 344.189;
+        referenceLatitude = 40.86368573;
+        referenceLongitude = -77.83592832;
+        referenceAltitude = 344.189;
 
         % OLD test track base station - near fueling station. Now
         % deprecated.
-        % reference_latitude = 40.8623031194444;
-        % reference_longitude = -77.8362636138889;
-        % reference_altitude = 333.817;
+        % referenceLatitude = 40.8623031194444;
+        % referenceLongitude = -77.8362636138889;
+        % referenceAltitude = 333.817;
         
     end
         
     properties (Constant)
         
-        A_EARTH = 6378137;
+        aEarth = 6378137;
         flattening = 1/298.257223563;
-        NAV_E2 = (2 - GPS.flattening) * GPS.flattening; % also e^2
+        navE2 = (2 - GPS.flattening) * GPS.flattening; % also e^2
         
     end
     
+    properties (Access = private)
+
+        % The constructor sets this to true, and it is saved with the object.
+        % It stays false in an object that comes from a file saved with the
+        % old property names, so that loadobj can tell
+        flagHasNewNames = false;
+
+    end
+
     methods
-        
-        function obj = GPS(reference_latitude, reference_longitude, reference_altitude)
-           
+
+        function obj = GPS(referenceLatitude, referenceLongitude, referenceAltitude)
+
+            obj.flagHasNewNames = true;
             if nargin == 3
-                obj.reference_latitude = reference_latitude;
-                obj.reference_longitude = reference_longitude;
-                obj.reference_altitude = reference_altitude;
-                GPS.checkLimitsLLA([reference_latitude, reference_longitude, reference_altitude], 'GPS (base station)');
+                obj.referenceLatitude = referenceLatitude;
+                obj.referenceLongitude = referenceLongitude;
+                obj.referenceAltitude = referenceAltitude;
+                GPS.checkLimitsLLA([referenceLatitude, referenceLongitude, referenceAltitude], 'GPS (base station)');
             else
                 fprintf('Using default base station coordinates at LTI test track\n')
             end
             
-        end
+        end % Ends GPS
         
-        function ENU = WGSLLA2ENU(obj, latitude, longitude, altitude, reference_latitude, reference_longitude, reference_altitude)
+        function ENU = WGSLLA2ENU(obj, latitude, longitude, altitude, referenceLatitude, referenceLongitude, referenceAltitude)
             % WGSLLA2ENU converts latitude, longitude (degrees) and altitude
             % (meters) to east, north, up (meters) from the base station.
             %
             % FORMAT:
             %   ENU = gps_object.WGSLLA2ENU(latitude, longitude, altitude)
-            %   ENU = gps_object.WGSLLA2ENU(latitude, longitude, altitude, reference_latitude, reference_longitude, reference_altitude)
+            %   ENU = gps_object.WGSLLA2ENU(latitude, longitude, altitude, referenceLatitude, referenceLongitude, referenceAltitude)
             %
             % latitude, longitude, altitude: three N x 1 COLUMNS, so one
             % point per row. Rows (1 x N) work too, with a warning. Input
@@ -120,11 +180,11 @@ classdef GPS < handle
 
             if nargin == 4
 
-                reference_latitude = obj.reference_latitude;
-                reference_longitude = obj.reference_longitude;
-                reference_altitude = obj.reference_altitude;
+                referenceLatitude = obj.referenceLatitude;
+                referenceLongitude = obj.referenceLongitude;
+                referenceAltitude = obj.referenceAltitude;
             else
-                GPS.checkLimitsLLA([reference_latitude, reference_longitude, reference_altitude], 'WGSLLA2ENU (base station)');
+                GPS.checkLimitsLLA([referenceLatitude, referenceLongitude, referenceAltitude], 'WGSLLA2ENU (base station)');
             end
 
             % Disambiguation - added 2023_06_28
@@ -144,11 +204,11 @@ classdef GPS < handle
             for ith_row = 1:length(latitude(:,1))  % Disambiguation - added 2023_04_14
 
                 XYZ = GPS.convertLLA2XYZ(latitude(ith_row), longitude(ith_row), altitude(ith_row))';
-                ENU(ith_row,:) = GPS.convertXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude);
+                ENU(ith_row,:) = GPS.convertXYZ2ENU(XYZ, referenceLatitude, referenceLongitude, referenceAltitude);
             end
 
 
-        end
+        end % Ends WGSLLA2ENU
 
         function XYZ = WGSLLA2XYZ(~, latitude, longitude, altitude)
             % WGSLLA2XYZ converts ONE point from latitude, longitude
@@ -166,15 +226,15 @@ classdef GPS < handle
             GPS.checkLimitsLLA([latitude, longitude, altitude], 'WGSLLA2XYZ');
             XYZ = GPS.convertLLA2XYZ(latitude, longitude, altitude)';
 
-        end
+        end % Ends WGSLLA2XYZ
 
-        function ENU = WGSXYZ2ENU(obj, XYZ, reference_latitude, reference_longitude, reference_altitude)
+        function ENU = WGSXYZ2ENU(obj, XYZ, referenceLatitude, referenceLongitude, referenceAltitude)
             % WGSXYZ2ENU converts earth-centered XYZ (meters) to east,
             % north, up (meters) from the base station.
             %
             % FORMAT:
             %   ENU = gps_object.WGSXYZ2ENU(XYZ)
-            %   ENU = gps_object.WGSXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude)
+            %   ENU = gps_object.WGSXYZ2ENU(XYZ, referenceLatitude, referenceLongitude, referenceAltitude)
             %
             % XYZ: N x 3, one point per ROW. 3 x N works too, with a
             % warning. EXACTLY THREE POINTS (3 x 3) are always read as one
@@ -186,27 +246,27 @@ classdef GPS < handle
 
             if nargin == 2
 
-                reference_latitude = obj.reference_latitude;
-                reference_longitude = obj.reference_longitude;
-                reference_altitude = obj.reference_altitude;
+                referenceLatitude = obj.referenceLatitude;
+                referenceLongitude = obj.referenceLongitude;
+                referenceAltitude = obj.referenceAltitude;
             else
-                GPS.checkLimitsLLA([reference_latitude, reference_longitude, reference_altitude], 'WGSXYZ2ENU (base station)');
+                GPS.checkLimitsLLA([referenceLatitude, referenceLongitude, referenceAltitude], 'WGSXYZ2ENU (base station)');
             end
 
             XYZ = GPS.arrangePoints(XYZ, 'WGSXYZ2ENU');
             GPS.checkColumnsXYZ(XYZ, 'WGSXYZ2ENU');
-            ENU = GPS.convertXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude)';
+            ENU = GPS.convertXYZ2ENU(XYZ, referenceLatitude, referenceLongitude, referenceAltitude)';
             GPS.tellOutputIsNx3;
 
-        end
+        end % Ends WGSXYZ2ENU
 
-        function XYZ = ENU2WGSXYZ(obj, ENU, reference_latitude, reference_longitude, reference_altitude)
+        function XYZ = ENU2WGSXYZ(obj, ENU, referenceLatitude, referenceLongitude, referenceAltitude)
             % ENU2WGSXYZ converts east, north, up (meters) from the base
             % station to earth-centered XYZ (meters).
             %
             % FORMAT:
             %   XYZ = gps_object.ENU2WGSXYZ(ENU)
-            %   XYZ = gps_object.ENU2WGSXYZ(ENU, reference_latitude, reference_longitude, reference_altitude)
+            %   XYZ = gps_object.ENU2WGSXYZ(ENU, referenceLatitude, referenceLongitude, referenceAltitude)
             %
             % ENU: N x 3, one point per ROW. 3 x N works too, with a
             % warning. EXACTLY THREE POINTS (3 x 3) are always read as one
@@ -218,18 +278,18 @@ classdef GPS < handle
 
             if nargin == 2
 
-                reference_latitude = obj.reference_latitude;
-                reference_longitude = obj.reference_longitude;
-                reference_altitude = obj.reference_altitude;
+                referenceLatitude = obj.referenceLatitude;
+                referenceLongitude = obj.referenceLongitude;
+                referenceAltitude = obj.referenceAltitude;
             else
-                GPS.checkLimitsLLA([reference_latitude, reference_longitude, reference_altitude], 'ENU2WGSXYZ (base station)');
+                GPS.checkLimitsLLA([referenceLatitude, referenceLongitude, referenceAltitude], 'ENU2WGSXYZ (base station)');
             end
 
             ENU = GPS.arrangePoints(ENU, 'ENU2WGSXYZ');
-            XYZ = GPS.convertENU2XYZ(ENU, reference_latitude, reference_longitude, reference_altitude)';
+            XYZ = GPS.convertENU2XYZ(ENU, referenceLatitude, referenceLongitude, referenceAltitude)';
             GPS.tellOutputIsNx3;
 
-        end
+        end % Ends ENU2WGSXYZ
 
         function LLA = WGSXYZ2LLA(~, XYZ)
             % WGSXYZ2LLA converts earth-centered XYZ (meters) to latitude,
@@ -253,7 +313,7 @@ classdef GPS < handle
                 LLA(ith_row,:) = GPS.convertXYZ2LLA(XYZ(ith_row,:));
             end
 
-        end
+        end % Ends WGSXYZ2LLA
 
         function LLA = ENU2WGSLLA(obj, ENU, varargin)
             % ENU2WGSLLA converts east-north-up points (in meters) to
@@ -262,7 +322,7 @@ classdef GPS < handle
             %
             % FORMAT:
             %   LLA = gps_object.ENU2WGSLLA(ENU)
-            %   LLA = gps_object.ENU2WGSLLA(ENU, reference_latitude, reference_longitude, reference_altitude)
+            %   LLA = gps_object.ENU2WGSLLA(ENU, referenceLatitude, referenceLongitude, referenceAltitude)
             %
             % ENU: N x 3, one point per ROW: [east north up]. 3 x N (one
             % point per column) works too, with a warning. EXACTLY THREE
@@ -275,9 +335,9 @@ classdef GPS < handle
 
             if nargin == 2
 
-                ref_latitude = obj.reference_latitude;
-                ref_longitude = obj.reference_longitude;
-                ref_altitude = obj.reference_altitude;
+                ref_latitude = obj.referenceLatitude;
+                ref_longitude = obj.referenceLongitude;
+                ref_altitude = obj.referenceAltitude;
             else
                 ref_latitude = varargin{1};
                 ref_longitude = varargin{2};
@@ -295,7 +355,27 @@ classdef GPS < handle
 
             end
 
-        end
+        end % Ends ENU2WGSLLA
+
+    end
+
+    methods (Static, Hidden)
+
+        function obj = loadobj(obj)
+            % MATLAB calls this for every GPS object it loads from a file.
+            % A file saved with the old property names holds a base station
+            % that this class cannot read. Without this check the object would
+            % come back, silently, with the default base station. An error
+            % does not help: load turns it into a warning and goes on. So
+            % the base station becomes NaN, and every answer is NaN too
+            if isstruct(obj) || ~obj.flagHasNewNames
+                warning('GPS:loadobj:oldNames', ...
+                    ['This GPS object was saved with the old property names (reference_latitude, ...). ' ...
+                    'Its base station cannot be read, and is now NaN. Make the object again: ' ...
+                    'GPS(referenceLatitude, referenceLongitude, referenceAltitude).']);
+                obj = GPS(NaN, NaN, NaN);
+            end
+        end % Ends loadobj
 
     end
 
@@ -316,7 +396,7 @@ classdef GPS < handle
                     callerName, size(points,2));
                 points = points';
             end
-        end
+        end % Ends arrangePoints
 
         function checkLimitsLLA(points, callerName)
             % Stops with an error if any row of [latitude longitude altitude]
@@ -338,7 +418,7 @@ classdef GPS < handle
                 warning('GPS:points:outsideLimits', '%s: altitude outside -500 to 15000 meters.%s', ...
                     callerName, GPS.hintLLA(points));
             end
-        end
+        end % Ends checkLimitsLLA
         
         function hint = hintLLA(points)
             % What may be wrong with LLA points that are out of range
@@ -350,7 +430,7 @@ classdef GPS < handle
             if any(points(:,2) > 180 & points(:,2) <= 360)
                 hint = [hint ' For a longitude of 180 to 360 degrees, subtract 360.'];
             end
-        end
+        end % Ends hintLLA
         
         function checkColumnsXYZ(points, callerName)
             % Warns if a 3 x 3 input holds three XYZ points in columns. Near
@@ -366,7 +446,7 @@ classdef GPS < handle
                         '(write points'' in place of points).'], callerName);
                 end
             end
-        end
+        end % Ends checkColumnsXYZ
         
         function tellOutputIsNx3(action)
             % Says, once per MATLAB session, that two methods changed the
@@ -385,7 +465,7 @@ classdef GPS < handle
                     'This is said once per MATLAB session. To switch it off: ' ...
                     'warning(''off'',''GPS:points:outputIsNx3'')']);
             end
-        end
+        end % Ends tellOutputIsNx3
         
     end
     
@@ -402,22 +482,22 @@ classdef GPS < handle
 
             slat = sin(deg2rad(latitude));
             clat = cos(deg2rad(latitude));
-            r_n = GPS.A_EARTH / sqrt(1 - GPS.NAV_E2 * slat * slat);           
+            r_n = GPS.aEarth / sqrt(1 - GPS.navE2 * slat * slat);           
             XYZ = [ (r_n + altitude) * clat * cos(deg2rad(longitude));
                     (r_n + altitude) * clat * sin(deg2rad(longitude));
-                    (r_n * (1 - GPS.NAV_E2) + altitude) * slat ];
+                    (r_n * (1 - GPS.navE2) + altitude) * slat ];
 
             if ((latitude < -90.0) || (latitude > 90.0) || (longitude < -180.0) || (longitude > 180.0))
                 GPS.checkLimitsLLA([latitude, longitude, altitude], 'GPS'); % stops with the error
             end
             
-        end
+        end % Ends convertLLA2XYZ
         
         % XYZ is N x 3, ENU is 3 x N
-        function ENU = convertXYZ2ENU(XYZ, reference_latitude, reference_longitude, reference_altitude)
+        function ENU = convertXYZ2ENU(XYZ, referenceLatitude, referenceLongitude, referenceAltitude)
 
             % First, calculate the xyz of reflat, reflon, refalt
-            refXYZ = GPS.convertLLA2XYZ(reference_latitude, reference_longitude, reference_altitude)';
+            refXYZ = GPS.convertLLA2XYZ(referenceLatitude, referenceLongitude, referenceAltitude)';
 
             % Difference xyz from reference point
             diffXYZ = XYZ - refXYZ;
@@ -426,8 +506,8 @@ classdef GPS < handle
 
             % Rotate about Z-axis
             R1 = eye(3);
-            c = cos(deg2rad(90 + reference_longitude));
-            s = sin(deg2rad(90 + reference_longitude));
+            c = cos(deg2rad(90 + referenceLongitude));
+            s = sin(deg2rad(90 + referenceLongitude));
             R1(1,1) = c;
             R1(2,2) = c;
             R1(2,1) = -s;
@@ -435,8 +515,8 @@ classdef GPS < handle
     
             % Rotate about X-axis
             R2 = eye(3);
-            c = cos(deg2rad(90 - reference_latitude));
-            s = sin(deg2rad(90 - reference_latitude));
+            c = cos(deg2rad(90 - referenceLatitude));
+            s = sin(deg2rad(90 - referenceLatitude));
             R2(2,2) = c;
             R2(3,3) = c;
             R2(2,3) = s;
@@ -446,17 +526,17 @@ classdef GPS < handle
 
             % Apply the rotation
             ENU = R * diffXYZ';
-        end
+        end % Ends convertXYZ2ENU
         
         % ENU is N x 3, XYZ is 3 x N
-        function XYZ = convertENU2XYZ(ENU, reference_latitude, reference_longitude, reference_altitude)
+        function XYZ = convertENU2XYZ(ENU, referenceLatitude, referenceLongitude, referenceAltitude)
 
             % Rotate the ENU vector to XYZ frame
             
             % Rotate about Z-axis
             R1 = eye(3);
-            c = cos(deg2rad(90 + reference_longitude));
-            s = sin(deg2rad(90 + reference_longitude));
+            c = cos(deg2rad(90 + referenceLongitude));
+            s = sin(deg2rad(90 + referenceLongitude));
             R1(1,1) = c;
             R1(2,2) = c;
             R1(2,1) = -s;
@@ -464,8 +544,8 @@ classdef GPS < handle
     
             % Rotate about X-axis
             R2 = eye(3);
-            c = cos(deg2rad(90 - reference_latitude));
-            s = sin(deg2rad(90 - reference_latitude));
+            c = cos(deg2rad(90 - referenceLatitude));
+            s = sin(deg2rad(90 - referenceLatitude));
             R2(2,2) = c;
             R2(3,3) = c;
             R2(2,3) = s;
@@ -477,12 +557,12 @@ classdef GPS < handle
             %diffXYZ = R \ ENU;
             diffXYZ = R \ ENU';
             % Calculate the XYZ of the reference latitude, longitude, altitude
-            refXYZ = GPS.convertLLA2XYZ(reference_latitude, reference_longitude, reference_altitude);
+            refXYZ = GPS.convertLLA2XYZ(referenceLatitude, referenceLongitude, referenceAltitude);
             
             % Add the difference to the reference
             XYZ = diffXYZ + refXYZ;
             
-        end
+        end % Ends convertENU2XYZ
         
         % XYZ is one point, LLA is 3 x 1
         function LLA = convertXYZ2LLA(XYZ)
@@ -503,7 +583,7 @@ classdef GPS < handle
                 rhosqrd = XYZ(1)^2 + XYZ(2)^2;
                 rho = sqrt(rhosqrd);
                 templat = atan2(XYZ(3), rho);
-                tempalt = sqrt(rhosqrd + XYZ(3)^2) - GPS.A_EARTH;
+                tempalt = sqrt(rhosqrd + XYZ(3)^2) - GPS.aEarth;
                 rhoerror = 1000.0;
                 zerror   = 1000.0;
                 
@@ -522,12 +602,12 @@ classdef GPS < handle
                     end
                     slat = sin(templat);
                     clat = cos(templat);
-                    q = 1 - GPS.NAV_E2 * slat * slat;
-                    r_n = GPS.A_EARTH / sqrt(q);
-                    drdl = r_n * GPS.NAV_E2* slat * clat / q; % d(r_n)/d(latitutde) 
+                    q = 1 - GPS.navE2 * slat * slat;
+                    r_n = GPS.aEarth / sqrt(q);
+                    drdl = r_n * GPS.navE2* slat * clat / q; % d(r_n)/d(latitutde) 
 
                     rhoerror = (r_n + tempalt) * clat - rho;
-                    zerror   = (r_n * (1 - GPS.NAV_E2) + tempalt) * slat - XYZ(3);
+                    zerror   = (r_n * (1 - GPS.navE2) + tempalt) * slat - XYZ(3);
 
                     %			  --                               -- --      --
                     %			  |  drhoerror/dlat  drhoerror/dalt | |  a  b  |
@@ -537,7 +617,7 @@ classdef GPS < handle
 
                     aa = drdl * clat - (r_n + tempalt) * slat;
                     bb = clat;
-                    cc = (1 - GPS.NAV_E2) * (drdl * slat + r_n * clat) + tempalt * clat;
+                    cc = (1 - GPS.navE2) * (drdl * slat + r_n * clat) + tempalt * clat;
                     dd = slat;
 
                     %  Apply correction = inv(Jacobian)*errorvector
@@ -554,8 +634,8 @@ classdef GPS < handle
             
             LLA = [latitude; longitude; altitude];
 
-        end
+        end % Ends convertXYZ2LLA
 
     end
     
-end
+end % Ends class GPS

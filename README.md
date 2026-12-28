@@ -377,6 +377,14 @@ To switch a warning off, for example the altitude warning for satellites: `warni
    LLA = gps_object.ENU2WGSLLA(ENU);                          % latitude (deg), longitude (deg), altitude (m)
    ```
 
+3. Convert points with a standalone function, and plot them:
+
+   ```matlab
+   baseStation = [40.86368573, -77.83592832, 344.189];
+   ENU = fcn_GPS_lla2enu(LLA, baseStation, FigNum=1);         % FigNum: the figure to plot into; leave it out for no plot
+   ENU = fcn_GPS_lla2enu(LLA, baseStation, FigNum=-1);        % -1: fast mode, without input checks and plots
+   ```
+
 For more examples, see the test scripts in the [Functions folder](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass/tree/main/Functions), such as script_test_GPS.m for the class and script_test_fcn_GPS_xyz2lla.m for one standalone function.
 
 <!-- LICENSE -->
@@ -405,6 +413,7 @@ Corrects the GPS class for exactly three points, for several points at once and 
 **What's new**
 
 * **One layout for points:** every method and function takes and gives N x 3, one point per row. 3 x N input works everywhere too, with a warning that says what to change. See [How to give points](#how-to-give-points).
+* **`FigNum=` in seven functions:** the six conversions `fcn_GPS_lla2enu`, `fcn_GPS_lla2xyz`, `fcn_GPS_enu2lla`, `fcn_GPS_enu2xyz`, `fcn_GPS_xyz2enu`, `fcn_GPS_xyz2lla`, and `fcn_GPS_compareCSConversion`, take the figure number by name, for example `fcn_GPS_lla2enu(LLA, baseStation, FigNum=1)`. `FigNum=-1` is fast mode: no plots and no input checks. The older form, `fcn_GPS_lla2enu(LLA, baseStation, 1)`, goes on working and gives the same results; use the new one in new code. Giving both at once is an error.
 * **Checks:** an altitude outside -500 to 15000 meters brings a warning, and so do three XYZ points that seem to be given one per column.
 * **Demos:** `script_demo_GPS` opens a menu of three demos that play as panels, each with an explanation file in Documents.
 * **No libraries to install:** the code runs without DebugTools and without an internet connection.
@@ -412,6 +421,17 @@ Corrects the GPS class for exactly three points, for several points at once and 
 
 **What may break**
 
+* **The properties of the class have new names.** An old name stops with the error "Unrecognized property" (for the two constants: "has no Constant property"). Write the new name in your code, and while you are there, check that the points you give are one per row:
+
+  | Old name | New name |
+  |---|---|
+  | `reference_latitude` | `referenceLatitude` |
+  | `reference_longitude` | `referenceLongitude` |
+  | `reference_altitude` | `referenceAltitude` |
+  | `A_EARTH` | `aEarth` |
+  | `NAV_E2` | `navE2` |
+
+* **GPS objects saved in a .mat file** by an earlier release do not keep their base station. They load with the warning `GPS:loadobj:oldNames` and a base station of NaN, so every answer that uses it is NaN. Make the object again with `GPS(latitude, longitude, altitude)`, and save it again.
 * **`WGSXYZ2ENU` and `ENU2WGSXYZ` now give N x 3, one point per row.** They gave 3 x N. If your code turns the result, take that out. This matters most with exactly three points, where a turned result is read wrongly. The two methods say so once per MATLAB session.
   * before: `ENU = gps_object.WGSXYZ2ENU(XYZ)';`
   * now: `ENU = gps_object.WGSXYZ2ENU(XYZ);`

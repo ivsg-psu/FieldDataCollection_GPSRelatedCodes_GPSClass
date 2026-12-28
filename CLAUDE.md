@@ -57,13 +57,13 @@ All of these were run on 2026-12-27 in MATLAB R2025b; read the Gotchas first.
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
 - Errata_MATLAB_Templates: the bootstrap block, `Installer/` and `fcn_GPS_demoPanels`, `_demoMenu` and `_demoIcon` are copies from its release Templates_2026_12_24b. Fixes to them belong there.
 - Errata_Tutorials_DebugTools: only the release check uses it.
-- TrafficSimulators_WideAreaCoordinateSystems: companion repo that compares the error of different conversion sequences (from README.md:99); no code here calls it.
+- TrafficSimulators_WideAreaCoordinateSystems: companion repo that compares the error of different conversion sequences (from README.md, About The Project); no code here calls it.
 - Repos that use this one: asked of RepoCensus (REQ_GPSClass_W009).
 
 ## Glossary
-- LLA, or "Geodetic": latitude, longitude, altitude (from README.md:81 and Functions/fcn_GPS_lla2xyz.m:3).
-- ENU: east, north, up, measured from a base station (from README.md:21).
-- ECEF, or XYZ: earth-centered, earth-fixed (from README.md:21).
+- LLA, or "Geodetic": latitude, longitude, altitude (from README.md, About The Project, and Functions/fcn_GPS_lla2xyz.m:3).
+- ENU: east, north, up, measured from a base station (from README.md, introduction).
+- ECEF, or XYZ: earth-centered, earth-fixed (from README.md, introduction).
 - Base station, or reference: the point where ENU is zero; the default is at the Penn State test track (from Functions/GPS.m).
 - Standalone: the `fcn_GPS_*` functions, as opposed to the class (from README.md).
 

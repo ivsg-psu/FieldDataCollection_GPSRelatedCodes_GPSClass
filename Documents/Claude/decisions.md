@@ -99,3 +99,7 @@ Affects: W019, README.md. Replaces, for the property names, the first answer in 
 ## D019 · 2026-12-27 21:21 ET · Sean Brennan, in this repo's chat
 "Yes, correct them": three facts in `CLAUDE.md` (the folder of the two old function names, the new property names, `FigNum=` in seven functions).  ← Q017 A
 Affects: W018, CLAUDE.md.
+
+## D020 · 2026-12-28 07:42 ET · Sean Brennan, by click in this repo's chat
+"Yes, section names": `CLAUDE.md` names the README's sections instead of its line numbers, which go out of date.  ← Q018 A
+Affects: W021, CLAUDE.md.

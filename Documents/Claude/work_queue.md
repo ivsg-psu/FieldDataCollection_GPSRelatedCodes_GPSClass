@@ -1,5 +1,5 @@
 # Work queue: GPSClass   (updated 2026-12-27)
-Next IDs: Q018 · S001 · W020 · D020 · T002 · B007 · L002 · R001
+Next IDs: Q018 · S001 · W021 · D020 · T002 · B007 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,8 +16,26 @@ Next IDs: Q018 · S001 · W020 · D020 · T002 · B007 · L002 · R001
 - **DebugTools**: the IVSG library that holds the release check; the code itself does not need it.
 
 ## Priorities
-*As of: 2026-12-27 21:21. No open cards.*
+*As of: 2026-12-27 21:50*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
+
+### #1 The records and links are right for people who read the repo on GitHub
+*The links inside the README and its pictures were compared with the headings and files. Its web links were not opened: two of them point to `main`, where the new files arrive with the merge.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** Open the web links of the README, and correct two line numbers in `CLAUDE.md`.
+- **Why:** G2 asks that every link in the README works.
+- **How:** Open each link once. The line numbers change only with Sean's yes.
+- **Then:** Claude puts any fix on a new branch, for the next release.
+- **Next by:** Claude
+- **Next:** Open the web links of the README on `main`.
+- **Sean's part:** Light: one click for `CLAUDE.md`
+- **Duration:** Claude 5 min, Sean 1 min
+- **Can start:** after the release GPSClass_v2026_12_27
+- **Waits on:** the release GPSClass_v2026_12_27
+- **As of:** 2026-12-27 21:50
+- **W-items:**
+  - W020 (Claude, waiting): the README's web links are opened, and `CLAUDE.md` names the README's lines 85 and 103 (it says 81 and 99). Resumes when: the release GPSClass_v2026_12_27 is out
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*

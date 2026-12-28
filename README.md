@@ -48,7 +48,7 @@ IVSG template: README v1.1 (2026-12-12)
         <li><a href="#installation">Installation</a></li>
       </ul>
     </li>
-    <li><a href="structure">Repo Structure</a>
+    <li><a href="#repo-structure">Repo Structure</a>
 	    <ul>
 	    <li><a href="#directories">Top-Level Directories</li>
 	    <li><a href="#dependencies">Dependencies</li>

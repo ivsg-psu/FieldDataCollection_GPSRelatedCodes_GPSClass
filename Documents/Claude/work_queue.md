@@ -1,5 +1,5 @@
 # Work queue: GPSClass   (updated 2026-12-27)
-Next IDs: Q018 · S001 · W020 · D019 · T002 · B007 · L002 · R001
+Next IDs: Q018 · S001 · W020 · D020 · T002 · B007 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,32 +16,14 @@ Next IDs: Q018 · S001 · W020 · D019 · T002 · B007 · L002 · R001
 - **DebugTools**: the IVSG library that holds the release check; the code itself does not need it.
 
 ## Priorities
-*As of: 2026-12-27 20:01*
+*As of: 2026-12-27 21:21. No open cards.*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
-
-### #1 The repo follows every rule of template v1.10, or Sean has agreed to the exception by name
-*Sean stopped the release until the template is followed. Sean's answers of 3:54 to 4:00 PM are built in (D016 to D018). What is left: `CLAUDE.md` needs Sean's yes.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Correct `CLAUDE.md` (Q017), then the release.
-- **Why:** Sean, 3:25 PM: "Release is blocked until all fixes are in, template is followed, and all items that can reasonably be fixed are fixed."
-- **How:** One edit, the kit's template check on that commit, then the request.
-- **Then:** Claude sends the Kit a new release request.
-- **Next by:** Sean
-- **Next:** Q017, asked in this repo's chat.
-- **Sean's part:** Light: one click; then one merge and one release
-- **Duration:** Claude 5 min, Sean 15 min
-- **Can start:** when Sean has answered
-- **Waits on:** Sean's answer to Q017
-- **As of:** 2026-12-27 20:01
-- **W-items:**
-  - W018 (Claude, waiting): the release request, with a PASS of the kit's template check on the commit to be merged. Resumes when: Sean answers Q017
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q017** (takes the place of Q016) May Claude correct three facts in `CLAUDE.md` of GPSClass? The two old function names are in `Functions/DEPRECATED/`; the class's properties have new names, and objects saved with the old ones load with a warning and a base station of NaN; seven functions take the figure number as `FigNum=` too. (A) Yes: it goes into the same merge. (B) No: `CLAUDE.md` names files that are not there any more.
+- 
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -60,6 +42,7 @@ Next IDs: Q018 · S001 · W020 · D019 · T002 · B007 · L002 · R001
 
 
 ## Finished (newest first)
+- 2026-12-27 W018: the repo follows template v1.10, with the exceptions in `style_exceptions.md`; closed by the release GPSClass_v2026_12_27. `CLAUDE.md` corrected (Q017 A, D019). Two small faults found in the last read: the README said `WGSXYZ2LLA` takes one point at a time, and two comments in `Functions/GPS.m` said a latitude or longitude out of range brings a warning (it is an error).
 - 2026-12-27 W019: the class's public properties, and the method inputs named after them, are camelCase (D018). Old names are errors. Found on the way: an object saved in a file with the old names loaded silently with the default base station; it now loads with a warning and a base station of NaN. Guard: TEST cases 20015 to 20017 in `Functions/script_test_GPS.m`. 83 of 83 results are exactly the same as before.
 - 2026-12-27 W018, first parts: seven functions take the figure number in both forms, with fast mode (D016); the exceptions are recorded (D017); the sections the kit's template check found missing are in; the class has the header, history and end marks of the template.
 - 2026-12-27 W017: every `.m` file compared with template v1.10, rule by rule. Fixed: headers, sections, version lines, error IDs, plotting calls with handles, camelCase names, and the full form of 13 test scripts. 22 sets of numbers are exactly the same as before.

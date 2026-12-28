@@ -95,3 +95,7 @@ Affects: W018, style_exceptions.md.
 ## D018 · 2026-12-27, just before 16:00 ET · Sean Brennan, in the Kit's chat, passed on by the Kit
 "B, but with context: Sean wants all functions that use GPS to be checked, due to the 3 points error possibility. So now is absolutely the best time to rename properties for consistency." The public properties of the class, and the method inputs named after them, are camelCase from this release on. The old names are errors, not aliases, so that every caller is looked at.  ← Q015 (third part)
 Affects: W019, README.md. Replaces, for the property names, the first answer in D017 and the "in use" rule of D005.
+
+## D019 · 2026-12-27 21:21 ET · Sean Brennan, in this repo's chat
+"Yes, correct them": three facts in `CLAUDE.md` (the folder of the two old function names, the new property names, `FigNum=` in seven functions).  ← Q017 A
+Affects: W018, CLAUDE.md.

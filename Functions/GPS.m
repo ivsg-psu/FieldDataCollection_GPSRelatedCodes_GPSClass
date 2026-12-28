@@ -173,8 +173,8 @@ classdef GPS < handle
             %   ENU = gps_object.WGSLLA2ENU(latitude, longitude, altitude, referenceLatitude, referenceLongitude, referenceAltitude)
             %
             % latitude, longitude, altitude: three N x 1 COLUMNS, so one
-            % point per row. Rows (1 x N) work too, with a warning. Input
-            % outside the limits (see "help GPS") brings a warning.
+            % point per row. Rows (1 x N) work too, with a warning. For the
+            % limits, see "help GPS".
             %
             % ENU: N x 3, one point per row
 
@@ -217,9 +217,8 @@ classdef GPS < handle
             % FORMAT:
             %   XYZ = gps_object.WGSLLA2XYZ(latitude, longitude, altitude)
             %
-            % latitude, longitude, altitude: one number each. Input outside
-            % the limits (see "help GPS") brings a warning. For several
-            % points, use fcn_GPS_lla2xyz.
+            % latitude, longitude, altitude: one number each. For the limits,
+            % see "help GPS". For several points, use fcn_GPS_lla2xyz.
             %
             % XYZ: 1 x 3, one row (3 x 1 up to GPSClass_v2023_06_29)
 

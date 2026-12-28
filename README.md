@@ -311,7 +311,7 @@ The results are below:
 ### ECEF to LLA
 The following functions are used: 
 
-- gpsObj.WGSXYZ2LLA (GPS class,supports one point at a time)
+- gpsObj.WGSXYZ2LLA (GPS class,vectorized)
 - fcn_GPS_xyz2lla (Standalone,vectorized)
 - ecef2lla (MATLAB built-in,vectorized)
 

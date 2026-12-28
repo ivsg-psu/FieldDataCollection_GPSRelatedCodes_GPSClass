@@ -35,7 +35,7 @@ All of these were run on 2026-12-27 in MATLAB R2025b; read the Gotchas first.
 ## Layout (only what differs from the profile's standard)
 - The repo follows IVSG template v1.10 (from the header of script_demo_GPS.m); its short name in code is `GPS`, not GPSClass.
 - `Functions/GPS.m` is a class, so the release check lists it as "not a function"; its test is `script_test_GPS.m`.
-- `Functions/fcn_compareCSConversion.m` and `fcn_setFigureFormat.m` only call the functions with the new names, `fcn_GPS_...`, and warn (D009).
+- `Functions/DEPRECATED/` holds the two old function names, `fcn_compareCSConversion.m` and `fcn_setFigureFormat.m`, with their tests. They only call the functions with the new names, `fcn_GPS_...`, and warn (D015).
 - `Data/`: one sample path in the three coordinate systems, described in `Data/README_DATA.md`.
 - `Python/`: `GPS.py` and a timing script, `GPS_test.py`; not maintained (D004).
 
@@ -51,6 +51,7 @@ All of these were run on 2026-12-27 in MATLAB R2025b; read the Gotchas first.
 - LLA input: latitude outside -90 to 90 or longitude outside -180 to 180 degrees is an error; altitude outside -500 to 15000 m is a warning (D012).
 - `XYZ` in the code and `ECEF` in the README and the input checks are the same system (from Functions/fcn_GPS_lla2xyz.m:2-4).
 - The class takes the base station as three numbers, or uses its default; the standalone functions always need `reference_LLA`, 1 x 3 (from Functions/GPS.m and Functions/fcn_GPS_lla2enu.m:11).
+- The six conversions `fcn_GPS_*2*` and `fcn_GPS_compareCSConversion` take the figure number as `FigNum=` or, as in older code, as the last input; both at once is an error. -1 is fast mode in both forms (D016).
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
@@ -73,6 +74,7 @@ What running changes:
 - Every test script closes all open figures.
 
 What surprises in the code:
+- The class's properties have new names since release GPSClass_v2026_12_27 (table: README.md, "What may break"); an old name is an error. A GPS object saved with the old names loads with the warning `GPS:loadobj:oldNames` and a base station of NaN (D018).
 - Up to release GPSClass_v2023_06_29, `WGSXYZ2ENU` and `ENU2WGSXYZ` gave 3 x N, and `WGSLLA2XYZ` and `WGSXYZ2LLA` gave 3 x 1. Older code that uses them may turn the result; with exactly three points that is now wrong (D012).
 - `GPS.m` works alone, without the other files: the layout and limit checks are static methods of the class, and `fcn_GPS_arrangePoints`, `fcn_GPS_checkLimitsLLA` and `fcn_GPS_checkColumnsXYZ` only call them.
 - `WGSXYZ2ENU` and `ENU2WGSXYZ` warn once per MATLAB session (`GPS:points:outputIsNx3`). A test that expects no warning calls one of them first.

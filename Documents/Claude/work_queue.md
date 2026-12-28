@@ -1,5 +1,5 @@
-# Work queue: GPSClass   (updated 2026-12-27)
-Next IDs: Q018 · S001 · W021 · D020 · T002 · B007 · L002 · R001
+# Work queue: GPSClass   (updated 2026-12-28)
+Next IDs: Q019 · S001 · W022 · D020 · T002 · B007 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,32 +16,32 @@ Next IDs: Q018 · S001 · W021 · D020 · T002 · B007 · L002 · R001
 - **DebugTools**: the IVSG library that holds the release check; the code itself does not need it.
 
 ## Priorities
-*As of: 2026-12-27 21:50*
+*As of: 2026-12-28 07:41*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The records and links are right for people who read the repo on GitHub
-*The links inside the README and its pictures were compared with the headings and files. Its web links were not opened: two of them point to `main`, where the new files arrive with the merge.*
+*Four places in `CLAUDE.md` name lines of the README by number. Two of the numbers are out of date (81 and 99; the text is now on lines 85 and 103).*
 - **Status:** Waiting
 - **Goal:** G2
-- **What:** Open the web links of the README, and correct two line numbers in `CLAUDE.md`.
-- **Why:** G2 asks that every link in the README works.
-- **How:** Open each link once. The line numbers change only with Sean's yes.
-- **Then:** Claude puts any fix on a new branch, for the next release.
-- **Next by:** Claude
-- **Next:** Open the web links of the README on `main`.
+- **What:** `CLAUDE.md` names the README's sections, not its line numbers.
+- **Why:** Line numbers go stale at each change of the README; section names rarely do.
+- **How:** Four small text changes, only with Sean's yes in this session's chat (Q018).
+- **Then:** Claude commits it on the open `claude/` branch, for the next batch of work.
+- **Next by:** Sean
+- **Next:** Answer Q018.
 - **Sean's part:** Light: one click for `CLAUDE.md`
-- **Duration:** Claude 5 min, Sean 1 min
-- **Can start:** after the release GPSClass_v2026_12_27
-- **Waits on:** the release GPSClass_v2026_12_27
-- **As of:** 2026-12-27 21:50
+- **Duration:** Claude 2 min, Sean 1 min
+- **Can start:** now
+- **Waits on:** Q018
+- **As of:** 2026-12-28 07:41
 - **W-items:**
-  - W020 (Claude, waiting): the README's web links are opened, and `CLAUDE.md` names the README's lines 85 and 103 (it says 81 and 99). Resumes when: the release GPSClass_v2026_12_27 is out
+  - W021 (Claude, waiting on Q018): the four places in `CLAUDE.md` name the README's sections
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- 
+- Q018: May Claude replace the four README line numbers in `CLAUDE.md` by section names? "README.md:81" and "README.md:99" become "README.md, About The Project"; "README.md:21" (twice) becomes "README.md, introduction". (A) Yes, use section names (recommended): they stay right when the README changes. (B) Only correct the two wrong numbers, to 85 and 103. (C) Leave `CLAUDE.md` as it is: two references stay wrong. (W021)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -60,6 +60,7 @@ Next IDs: Q018 · S001 · W021 · D020 · T002 · B007 · L002 · R001
 
 
 ## Finished (newest first)
+- 2026-12-28 W020: the README's links work on `main`, opened in a browser that was not signed in: the 5 different web links answer with status 200, all 32 pictures load, and every link inside the page has its heading. Not opened: the badge addresses at the bottom, which nothing on the page uses. Also checked: GPSClass_v2026_12_27 is out and marked Latest, and `main` (41aaa9e) holds exactly the content of 19716b6. The line numbers in `CLAUDE.md` are now W021.
 - 2026-12-27 W018: the repo follows template v1.10, with the exceptions in `style_exceptions.md`; closed by the release GPSClass_v2026_12_27. `CLAUDE.md` corrected (Q017 A, D019). Two small faults found in the last read: the README said `WGSXYZ2LLA` takes one point at a time, and two comments in `Functions/GPS.m` said a latitude or longitude out of range brings a warning (it is an error).
 - 2026-12-27 W019: the class's public properties, and the method inputs named after them, are camelCase (D018). Old names are errors. Found on the way: an object saved in a file with the old names loaded silently with the default base station; it now loads with a warning and a base station of NaN. Guard: TEST cases 20015 to 20017 in `Functions/script_test_GPS.m`. 83 of 83 results are exactly the same as before.
 - 2026-12-27 W018, first parts: seven functions take the figure number in both forms, with fast mode (D016); the exceptions are recorded (D017); the sections the kit's template check found missing are in; the class has the header, history and end marks of the template.

@@ -30,3 +30,20 @@ codegen/
 
 # Octave session info
 octave-workspace
+
+# The demo menu's memory of which demos were shown (one per computer)
+Data/answersSoFar_*.mat
+
+# --- Claude_BrennanStarterKit (core) ---
+# Personal Claude notes and settings for this repo (one per computer and person)
+CLAUDE.local.md
+.claude/settings.local.json
+# Office lock files of documents open in Word/PowerPoint/Excel
+~$*
+# Large data: over 20 MB, never committed (KIT-D006)
+LargeData/
+# Permission-prompt log (KIT-D048): commands as typed, kept on this computer
+Documents/Claude/permission_requests.tsv
+# --- Claude_BrennanStarterKit (matlab) ---
+# Libraries the installer downloads (skill matlab-ivsg-style, MUST 9)
+Utilities/

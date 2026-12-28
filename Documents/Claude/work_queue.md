@@ -1,5 +1,5 @@
 # Work queue: GPSClass   (updated 2026-12-28)
-Next IDs: Q019 · S001 · W022 · D021 · T002 · B007 · L002 · R001
+Next IDs: Q019 · S001 · W023 · D021 · T002 · B007 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -37,13 +37,14 @@ No open cards.
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- L001 (Claude, 2026-12-27 10:53) A script that rewrites files checks that no original line is lost before it writes, and the diff's deleted lines and the number of tests are compared with before, not only "all passed". Commit 403e33e cut seven test scripts empty, and "55 of 55 passed" hid it (74 sections before). MATLAB's `regexp` ignores matches of length zero, so `^(?!%)` gave []. → skill matlab-from-claude
+- L001 (Claude, 2026-12-27 10:53) A script that rewrites files checks that no original line is lost before it writes, and the diff's deleted lines and the number of tests are compared with before, not only "all passed". Commit 403e33e cut seven test scripts empty, and "55 of 55 passed" hid it (74 sections before). MATLAB's `regexp` ignores matches of length zero, so `^(?!%)` gave []. → skill matlab-from-claude. Sent to the Kit 2026-12-28 07:44 (REQ_GPSClass_W022).
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
 
 
 ## Finished (newest first)
+- 2026-12-28 W022: lesson L001 sent to the Kit as a request (REQ_GPSClass_W022), with a proposed place in the skill.
 - 2026-12-28 W021: the four places in `CLAUDE.md` that named README lines by number (two were out of date) name its sections instead (Q018 A, D020).
 - 2026-12-28 W020: the README's links work on `main`, opened in a browser that was not signed in: the 5 different web links answer with status 200, all 32 pictures load, and every link inside the page has its heading. Not opened: the badge addresses at the bottom, which nothing on the page uses. Also checked: GPSClass_v2026_12_27 is out and marked Latest, and `main` (41aaa9e) holds exactly the content of 19716b6. The line numbers in `CLAUDE.md` are now W021.
 - 2026-12-27 W018: the repo follows template v1.10, with the exceptions in `style_exceptions.md`; closed by the release GPSClass_v2026_12_27. `CLAUDE.md` corrected (Q017 A, D019). Two small faults found in the last read: the README said `WGSXYZ2LLA` takes one point at a time, and two comments in `Functions/GPS.m` said a latitude or longitude out of range brings a warning (it is an error).
